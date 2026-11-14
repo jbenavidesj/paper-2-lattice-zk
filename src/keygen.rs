@@ -307,8 +307,9 @@ fn encode_bfv_plaintext(message: &[u64], plaintext_modulus: u64) -> Result<RnsPo
 
 
 /// Multiply two RNS-BFV ciphertexts, then relinearize with the supplied evaluation key.
-/// Tensor components are formed modulo Q and each coefficient is centered/reduced
-/// by the exact t/Q scale-and-round reference before key switching.
+/// Each component is formed from centered integer lifts using exact negacyclic
+/// products; coefficientwise t/Q scale-and-round is applied only after exact
+/// reconstruction, preserving the integer quotient information in this reference path.
 pub fn multiply_relinearize_rns_bfv(
     lhs: &RnsCiphertext,
     rhs: &RnsCiphertext,

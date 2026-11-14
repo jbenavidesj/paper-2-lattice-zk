@@ -53,10 +53,11 @@ def main():
         relation = sum(w[j] * powers[j] for j in range(LEVELS)) % Q
         assert relation == 0, f"LLL row {i} is not a modular relation"
         l1 = sum(abs(x) for x in w)
-        # The full integer error support must fit strictly inside (-Q/2,Q/2).
-        # This guarantees that its centered modular representative equals the
-        # integer weighted sum used by the distribution analysis.
-        assert 4 * l1 < 2 * Q, "weighted-error support can wrap modulo Q"
+        # Each original eta=2 error coefficient lies in [-2,2], so the
+        # weighted sum has support radius at most 2*||w||_1. To ensure this
+        # entire interval lies strictly inside (-Q/2,Q/2), require
+        # 2*||w||_1 < Q/2, equivalently 4*||w||_1 < Q.
+        assert 4 * l1 < Q, "weighted-error support can wrap modulo Q"
         l2_sq = sum(x*x for x in w)
         max_abs = max(abs(x) for x in w)
         rows.append((l1, l2_sq, max_abs, w))

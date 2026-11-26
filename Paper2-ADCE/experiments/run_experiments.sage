@@ -49,9 +49,17 @@ def run_canonical_experiments():
         raise AssertionError("Expected 112 evaluations; got %s" % len(rows))
     return rows
 
-if __name__ == "__main__":
-    results = run_canonical_experiments()
-    print("VALIDATION: %s records; 28 pairs; 4 configurations — PASS" % len(results))
-    print("Opening counts:", opening_count_table())
-    for row in results:
-        print(row)
+
+def write_experiment_csv(rows, filename="experiment_data_reproduced.csv"):
+    """Write all computed records, including support sizes computed in this run."""
+    import csv
+    fields = ["pair", "message_1", "message_2", "configuration", "parameters",
+              "M", "Q", "S", "mu_max", "H2", "support1", "support2", "validation"]
+    with open(filename, "w") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fields)
+        writer.writeheader()
+        for row in rows:
+            item = dict(row)
+            item["parameters"] = ",".join(map(str, row["parameters"]))
+            writer.writerow(item)
+    return filename

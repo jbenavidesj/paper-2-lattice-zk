@@ -205,9 +205,16 @@ def entropy_h2(M, Q):
         raise ArithmeticError("Q must be positive whenever M is positive.")
     return log(float(M)^2 / float(Q), 2)
 
-def run_canonical_experiments():
+def run_canonical_experiments(start_pair=1, end_pair=28):
+    """
+    Run a consecutive pair block. Use smaller ranges in SageMathCell
+    to stay within execution limits; pair indices are inclusive, 1..28.
+    """
+    if not (1 <= start_pair <= end_pair <= 28):
+        raise ValueError("Require 1 <= start_pair <= end_pair <= 28.")
     rows = []
-    for pair_index, (m, mp) in enumerate(MESSAGE_PAIRS, start=1):
+    for pair_index in range(start_pair, end_pair + 1):
+        m, mp = MESSAGE_PAIRS[pair_index - 1]
         print("Starting pair %s/28: %s-%s" % (pair_index, "".join(map(str,m)), "".join(map(str,mp))), flush=True)
         target = target_for_pair(m, mp)
         for name, T1, T2 in CONFIGURATIONS:
@@ -237,15 +244,22 @@ def run_canonical_experiments():
                 "support1": len(hist1), "support2": len(hist2),
                 "validation": "DIRECT_IMAGE_MATCH"
             })
-    if len(rows) != 112:
-        raise AssertionError("Expected 112 evaluations; got %s" % len(rows))
+    expected_count = 4 * (end_pair - start_pair + 1)
+    if len(rows) != expected_count:
+        raise AssertionError("Expected %s evaluations; got %s" % (expected_count, len(rows)))
     return rows
 
 
 
-print("Beginning full validation: 28 pairs x 4 configurations.", flush=True)
-rows = run_canonical_experiments()
-print('VALIDATION: %s records; 28 pairs; 4 configurations — PASS' % len(rows), flush=True)
+# SageMathCell batch selection. Run four pairs at a time.
+# Batch 1: 1-4; Batch 2: 5-8; Batch 3: 9-12; etc.
+START_PAIR = 1
+END_PAIR = 4
+print("Beginning batch: pairs %s-%s (%s evaluations)." %
+      (START_PAIR, END_PAIR, 4*(END_PAIR-START_PAIR+1)), flush=True)
+rows = run_canonical_experiments(START_PAIR, END_PAIR)
+print('BATCH VALIDATION: pairs %s-%s; %s records — PASS' %
+      (START_PAIR, END_PAIR, len(rows)), flush=True)
 print('Opening counts:', opening_count_table())
 print('Pair 1 / STAR:', [r for r in rows if r['pair']==1 and r['configuration']=='STAR'][0])
 print('Pair 28 / HYBRID_B:', [r for r in rows if r['pair']==28 and r['configuration']=='HYBRID_B'][0])

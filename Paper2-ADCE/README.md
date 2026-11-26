@@ -19,6 +19,7 @@ The canonical data were cross-checked using direct compatibility enumeration and
 - `manuscript/Paper2_Section_VI_revised.tex`: mathematical and computational validation.
 - `manuscript/Paper2_canonical_tables.tex`: four LaTeX tables referenced by Section V.
 - `experiments/experiment_data.csv`: canonical 112-record dataset. The message vectors are stored as three-character binary strings (for example, `010`).
+- `experiments/sagecell_full_validation.sage`: self-contained validation script for SageMathCell; it embeds the frozen model and both algorithms, so no separate files are required in the worksheet.
 
 ## LaTeX integration
 
@@ -53,3 +54,17 @@ The CSV contains:
 - `validation`: cross-method validation label.
 
 The experiments are finite-instance evaluations. They are not, by themselves, a cryptographic security proof or a universal performance claim.
+
+## Reproducing the computation in SageMathCell
+
+The repository is private during development, so SageMathCell cannot fetch its files anonymously from GitHub. Open `experiments/sagecell_full_validation.sage`, copy the complete source into one SageMathCell worksheet, and evaluate it. The script is self-contained and does not call GitHub or require Actions.
+
+The expected final confirmation is:
+
+```text
+VALIDATION: 112 records; 28 pairs; 4 configurations — PASS
+```
+
+The script also prints the opening-count vector and two endpoint records as quick diagnostics. This execution has not been claimed as completed until its output is returned and checked.
+
+For a local SageMath installation, load the modular files in dependency order using the `load(...)` commands in `experiments/run_experiments.sage`, then call `run_canonical_experiments()`. To write a newly computed CSV, call `write_experiment_csv(rows)`.

@@ -261,5 +261,5 @@ rows = run_canonical_experiments(START_PAIR, END_PAIR)
 print('BATCH VALIDATION: pairs %s-%s; %s records — PASS' %
       (START_PAIR, END_PAIR, len(rows)), flush=True)
 print('Opening counts:', opening_count_table())
-print('Pair 1 / STAR:', [r for r in rows if r['pair']==1 and r['configuration']=='STAR'][0])
-print('Pair 28 / HYBRID_B:', [r for r in rows if r['pair']==28 and r['configuration']=='HYBRID_B'][0])
+print('First record in batch:', rows[0])
+print('Last record in batch:', rows[-1])

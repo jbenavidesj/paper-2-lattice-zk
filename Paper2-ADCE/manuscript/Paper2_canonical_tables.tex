@@ -1,0 +1,98 @@
+\begin{table*}[t]
+\centering
+\caption{Descriptive statistics for the four configurations over 28 message pairs.}
+\label{tab:descriptive}
+\small
+\begin{tabular}{llrrrrr}
+\hline
+Configuration & Metric & Mean & Median & Std. dev. & Min. & Max. \\
+\hline
+STAR & $M$ & 115,477.46 & 118,433.00 & 15,907.03 & 81,678.00 & 138,558.00 \\
+ & $Q$ & 452,510,417.89 & 461,707,650.00 & 194,450,770.72 & 148,208,192.00 & 884,042,030.00 \\
+ & $S$ & 131.21 & 131.00 & 10.88 & 110.00 & 147.00 \\
+ & $\mu_{\max}$ & 10,660.29 & 9,360.00 & 4,723.23 & 4,275.00 & 22,048.00 \\
+ & $H_2$ & 4.997113 & 5.053102 & 0.386353 & 4.227841 & 5.553066 \\
+\hline
+CONVENTIONAL & $M$ & 81,628.54 & 73,202.50 & 29,613.42 & 34,809.00 & 148,762.00 \\
+ & $Q$ & 303,145,668.39 & 232,427,487.00 & 288,279,015.17 & 44,704,350.00 & 1,406,091,534.00 \\
+ & $S$ & 123.50 & 123.50 & 9.30 & 99.00 & 139.00 \\
+ & $\mu_{\max}$ & 9,101.79 & 8,339.00 & 5,666.18 & 2,491.00 & 25,102.00 \\
+ & $H_2$ & 4.777406 & 4.890392 & 0.593685 & 3.386680 & 5.685840 \\
+\hline
+HYBRID\_A & $M$ & 89,559.68 & 88,569.50 & 26,874.39 & 46,300.00 & 143,980.00 \\
+ & $Q$ & 305,784,321.18 & 256,758,719.50 & 195,246,970.61 & 53,532,502.00 & 836,726,758.00 \\
+ & $S$ & 124.96 & 124.00 & 9.02 & 104.00 & 145.00 \\
+ & $\mu_{\max}$ & 8,821.00 & 7,956.00 & 4,135.02 & 2,552.00 & 17,205.00 \\
+ & $H_2$ & 4.899172 & 4.890392 & 0.417215 & 4.153684 & 5.687208 \\
+\hline
+HYBRID\_B & $M$ & 104,364.79 & 103,913.50 & 21,816.61 & 67,456.00 & 145,460.00 \\
+ & $Q$ & 440,184,071.00 & 299,370,607.00 & 341,812,931.87 & 133,017,171.00 & 1,543,843,864.00 \\
+ & $S$ & 130.14 & 129.00 & 11.47 & 108.00 & 148.00 \\
+ & $\mu_{\max}$ & 11,444.75 & 9,437.00 & 7,218.93 & 4,725.00 & 32,648.00 \\
+ & $H_2$ & 4.890102 & 5.105213 & 0.558865 & 3.572922 & 5.540994 \\
+\hline
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{Factorial effects on collision entropy $H_2$, with one-sample $t$-tests across the 28 pair-specific effects against zero. Holm adjustment covers the three effect tests.}
+\label{tab:factorial}
+\scriptsize
+\begin{tabular}{lrrrrrrlr}
+\hline
+Effect & Mean & Median & Std. dev. & Min. & Max. & $+/-/0$ & 95\% CI & $p_{\mathrm{Holm}}$ \\
+\hline
+$E_1$ & 0.114389 & 0.000000 & 0.271693 & -0.238086 & 0.888883 & 13/8/7 & [0.009037, 0.219740] & 0.087973 \\
+$E_2$ & 0.105319 & 0.079074 & 0.242166 & -0.246932 & 0.580306 & 16/11/1 & [0.011417, 0.199221] & 0.087973 \\
+$E_{12}$ & -0.007377 & 0.000000 & 0.022172 & -0.059638 & 0.039230 & 7/13/8 & [-0.015975, 0.001220] & 0.089627 \\
+\hline
+\end{tabular}
+\end{table*}
+
+\begin{table}[t]
+\centering
+\caption{Spearman rank correlations across the 28 message pairs.}
+\label{tab:spearman}
+\scriptsize
+\begin{tabular}{lrrrr}
+\hline
+ & STAR & CONV. & HYBRID\_A & HYBRID\_B \\
+\hline
+STAR & 1.000 & 0.804 & 0.828 & 0.956 \\
+CONVENTIONAL & 0.804 & 1.000 & 0.947 & 0.847 \\
+HYBRID\_A & 0.828 & 0.947 & 1.000 & 0.799 \\
+HYBRID\_B & 0.956 & 0.847 & 0.799 & 1.000 \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{table*}[t]
+\centering
+\caption{Ranking summaries and pairwise comparisons based on $H_2$.}
+\label{tab:rankings}
+\scriptsize
+\begin{tabular}{lrrrr}
+\hline
+Configuration & Mean rank & Unique firsts & Top-place appearances (ties included) & Mean $H_2$ \\
+\hline
+STAR & 2.2143 & 8 & 12 & 4.997113 \\
+CONVENTIONAL & 2.7857 & 2 & 6 & 4.777406 \\
+HYBRID\_A & 2.3929 & 5 & 10 & 4.899172 \\
+HYBRID\_B & 2.6071 & 5 & 8 & 4.890102 \\
+\hline
+\end{tabular}
+\vspace{2mm}
+\begin{tabular}{lrrrr}
+\hline
+Comparison & First wins & Second wins & Ties & $n$ \\
+\hline
+STAR vs. CONVENTIONAL & 16 & 12 & 0 & 28 \\
+STAR vs. HYBRID\_A & 16 & 11 & 1 & 28 \\
+STAR vs. HYBRID\_B & 14 & 7 & 7 & 28 \\
+CONVENTIONAL vs. HYBRID\_A & 7 & 14 & 7 & 28 \\
+CONVENTIONAL vs. HYBRID\_B & 11 & 16 & 1 & 28 \\
+HYBRID\_A vs. HYBRID\_B & 16 & 12 & 0 & 28 \\
+\hline
+\end{tabular}
+\end{table*}

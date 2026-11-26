@@ -192,10 +192,10 @@ def direct_enumeration_stats(hist1, hist2, target):
 # Execute from the repository root:
 #   sage Paper2-ADCE/experiments/run_experiments.sage
 
-load("Paper2-ADCE/model/matrices.sage")
-load("Paper2-ADCE/model/scalar_openings.sage")
-load("Paper2-ADCE/algorithms/image_aggregation.sage")
-load("Paper2-ADCE/algorithms/direct_enumeration.sage")
+
+
+
+
 from math import log
 
 def entropy_h2(M, Q):

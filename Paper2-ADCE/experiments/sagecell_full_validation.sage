@@ -208,8 +208,10 @@ def entropy_h2(M, Q):
 def run_canonical_experiments():
     rows = []
     for pair_index, (m, mp) in enumerate(MESSAGE_PAIRS, start=1):
+        print("Starting pair %s/28: %s-%s" % (pair_index, "".join(map(str,m)), "".join(map(str,mp))), flush=True)
         target = target_for_pair(m, mp)
         for name, T1, T2 in CONFIGURATIONS:
+            print("  configuration: %s" % name, flush=True)
             p1 = parameters(m, T1)
             pp1 = parameters(mp, T1)
             p2 = parameters(m, T2)
@@ -241,8 +243,9 @@ def run_canonical_experiments():
 
 
 
+print("Beginning full validation: 28 pairs x 4 configurations.", flush=True)
 rows = run_canonical_experiments()
-print('VALIDATION: %s records; 28 pairs; 4 configurations — PASS' % len(rows))
+print('VALIDATION: %s records; 28 pairs; 4 configurations — PASS' % len(rows), flush=True)
 print('Opening counts:', opening_count_table())
 print('Pair 1 / STAR:', [r for r in rows if r['pair']==1 and r['configuration']=='STAR'][0])
 print('Pair 28 / HYBRID_B:', [r for r in rows if r['pair']==28 and r['configuration']=='HYBRID_B'][0])

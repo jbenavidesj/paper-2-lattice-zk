@@ -1,0 +1,104 @@
+% Section IV — Mathematical Characterization and Direct Enumeration
+\section{Mathematical Characterization and Direct Enumeration}
+\label{sec:direct-enumeration}
+
+This section presents the direct procedure for computing the
+compatible statistics of Section~\ref{sec:compatible-statistics}.
+The supporting injectivity and centered-recovery theorems are
+proved in Section~\ref{sec:validation}; here we state the
+operational condition and derive the matching procedure.
+
+\subsection{Finite-Support Condition}
+
+Each difference histogram is supported in
+$[-2R,2R]^4\cap\mathbb Z^4$. Assume that $K_1$ and $K_2$ are
+invertible over $\mathbb F_q$ and that
+\[
+4R<q.
+\]
+Under this sufficient condition, reduction modulo $q$ is
+injective on each difference support, and centered lifting
+recovers every supported coordinate exactly. For the canonical
+instance, $q=17$ and $R=2$, so $4R=8<17$.
+
+\subsection{Direct Matching}
+
+The compatibility equation can be solved for either channel.
+For a supported $v$, the unique modular candidate in the second
+channel is
+\[
+w=K_2^{-1}(\tau-K_1v)\pmod q.
+\]
+For a supported $w$, the corresponding first-channel candidate
+is
+\[
+v=K_1^{-1}(\tau-K_2w)\pmod q.
+\]
+After centered lifting, the candidate is checked against the
+integer support of the other histogram and its multiplicity is
+retrieved. Traversing the smaller support while storing the
+larger histogram minimizes auxiliary storage.
+
+\begin{algorithm}[t]
+\caption{Direct compatible-difference enumeration}
+\label{alg:direct-compatible}
+\begin{algorithmic}[1]
+\REQUIRE Difference histograms $\nu_1,\nu_2$, invertible
+matrices $K_1,K_2$, target $\tau$, prime $q$
+\ENSURE $M,Q,S,\mu_{\max}$
+\STATE Initialize $M\gets0$, $Q\gets0$, $S\gets0$,
+$\mu_{\max}\gets0$
+\IF{$|\operatorname{supp}(\nu_1)|\leq
+|\operatorname{supp}(\nu_2)|$}
+  \STATE Store $\nu_2$ in a hash table keyed by integer vectors
+  \FORALL{$v\in\operatorname{supp}(\nu_1)$}
+    \STATE $r\gets K_2^{-1}(\tau-K_1v)\pmod q$
+    \STATE $w\gets\operatorname{lift}_q(r)$ coordinatewise
+    \IF{$w\in\operatorname{supp}(\nu_2)$}
+      \STATE $\omega\gets\nu_1(v)\nu_2(w)$
+      \STATE $M\gets M+\omega$; $Q\gets Q+\omega^2$
+      \STATE $S\gets S+1$; $\mu_{\max}\gets
+      \max(\mu_{\max},\omega)$
+    \ENDIF
+  \ENDFOR
+\ELSE
+  \STATE Store $\nu_1$ in a hash table keyed by integer vectors
+  \FORALL{$w\in\operatorname{supp}(\nu_2)$}
+    \STATE $r\gets K_1^{-1}(\tau-K_2w)\pmod q$
+    \STATE $v\gets\operatorname{lift}_q(r)$ coordinatewise
+    \IF{$v\in\operatorname{supp}(\nu_1)$}
+      \STATE $\omega\gets\nu_1(v)\nu_2(w)$
+      \STATE $M\gets M+\omega$; $Q\gets Q+\omega^2$
+      \STATE $S\gets S+1$; $\mu_{\max}\gets
+      \max(\mu_{\max},\omega)$
+    \ENDIF
+  \ENDFOR
+\ENDIF
+\RETURN $(M,Q,S,\mu_{\max})$
+\end{algorithmic}
+\end{algorithm}
+
+The support-membership test is exact because the centered
+representative equals the original integer vector under the
+stated finite-support condition. If the condition does not hold,
+an implementation must retain the original integer
+representatives associated with modular residues rather than
+assuming centered lifting is exact.
+
+\subsection{Complexity}
+
+Let $n_i=|\operatorname{supp}(\nu_i)|$,
+$n_{\min}=\min(n_1,n_2)$, and
+$n_{\max}=\max(n_1,n_2)$. Building a hash table for the larger
+support and traversing the smaller support requires expected
+\[
+O(n_{\max}+d^2n_{\min})
+\]
+time for dense matrix-vector operations in dimension $d$, and
+$O(n_{\max})$ auxiliary storage. For fixed $d$, the matching
+stage is expected $O(n_1+n_2)$. This is not an asymptotic
+improvement over hash-based image aggregation, which can also
+achieve linear expected matching time after histogram
+construction. The direct procedure instead makes the
+compatibility equation explicit and avoids constructing
+intermediate image-class summaries.

@@ -1,0 +1,103 @@
+% Section III — Compatible Difference Statistics
+\section{Compatible Difference Statistics}
+\label{sec:compatible-statistics}
+
+Fix a message pair, a configuration, and the corresponding
+difference histograms $\nu_1,\nu_2$ from
+Section~\ref{sec:system-model}. Their supports are finite subsets
+of $\mathbb Z^4$. Compatibility is imposed by the modular equation
+\[
+K_1v+K_2w=\tau\pmod q.
+\]
+The compatible set is
+\[
+\mathcal P(\tau)=
+\{(v,w):\nu_1(v)>0,\ \nu_2(w)>0,\
+K_1v+K_2w=\tau\pmod q\}.
+\]
+
+\subsection{Weighted Compatibility Statistics}
+
+For each compatible pair, define its weight
+$\omega(v,w)=\nu_1(v)\nu_2(w)$. We use four aggregate statistics:
+\[
+M=\sum_{(v,w)\in\mathcal P(\tau)}\omega(v,w),\qquad
+Q=\sum_{(v,w)\in\mathcal P(\tau)}\omega(v,w)^2,
+\]
+\[
+S=|\mathcal P(\tau)|,\qquad
+\mu_{\max}=
+\max_{(v,w)\in\mathcal P(\tau)}\omega(v,w).
+\]
+If the compatible set is empty, we set
+$M=Q=S=\mu_{\max}=0$. For a nonempty compatible set,
+all weights are positive and we define the collision entropy
+\[
+H_2=\log_2\left(\frac{M^2}{Q}\right).
+\]
+Equivalently, the effective number of compatible contributions is
+\[
+N_{\mathrm{eff}}=\frac{M^2}{Q}=2^{H_2}.
+\]
+When the compatible set is empty, $H_2$ and $N_{\mathrm{eff}}$
+are left undefined.
+
+The normalized weights
+$p(v,w)=\omega(v,w)/M$ form a probability distribution
+on $\mathcal P(\tau)$ whenever $M>0$. Consequently,
+\[
+H_2=-\log_2\left(
+\sum_{(v,w)\in\mathcal P(\tau)}p(v,w)^2
+\right).
+\]
+Thus $H_2$ measures the collision entropy of the normalized
+compatible-pair weights, while $N_{\mathrm{eff}}$ is their
+inverse collision probability.
+
+\subsection{Image-Class Aggregation}
+
+For channel $i\in\{1,2\}$, let $K_i$ act on the support of
+$\nu_i$ modulo $q$. For each image class $a\in\mathbb F_q^4$,
+define
+\[
+A_{0,i}(a)=\sum_{v:K_iv=a}\nu_i(v),\qquad
+A_{1,i}(a)=\sum_{v:K_iv=a}\nu_i(v)^2,
+\]
+\[
+A_{2,i}(a)=\#\{v:\nu_i(v)>0,\ K_iv=a\},\qquad
+A_{3,i}(a)=\max_{v:K_iv=a}\nu_i(v),
+\]
+where sums and maxima are taken over supported vectors, and
+the summaries are zero for an unoccupied class.
+
+The image-aggregation computation matches classes $a,b$ for
+which $a+b=\tau$. It obtains
+\[
+M=\sum_{a+b=\tau}A_{0,1}(a)A_{0,2}(b),\qquad
+Q=\sum_{a+b=\tau}A_{1,1}(a)A_{1,2}(b),
+\]
+\[
+S=\sum_{a+b=\tau}A_{2,1}(a)A_{2,2}(b),\qquad
+\mu_{\max}=\max_{a+b=\tau}A_{3,1}(a)A_{3,2}(b).
+\]
+These formulas aggregate all supported integer vectors that
+share a modular image. Section~VI gives sufficient conditions
+under which each supported vector has a unique image and this
+aggregation agrees exactly with direct enumeration.
+
+\subsection{Interpretation and Basic Bounds}
+
+For a nonempty compatible set, Cauchy--Schwarz gives
+\[
+M^2\leq SQ,
+\]
+and positivity of the weights gives $Q\leq M^2$. Hence
+\[
+1\leq N_{\mathrm{eff}}\leq S,\qquad
+0\leq H_2\leq\log_2 S,\qquad
+\mu_{\max}\leq M.
+\]
+These bounds are useful consistency checks for an implementation.
+The statistics describe the weighted compatibility structure
+for a fixed message pair and configuration; they are not, by
+themselves, a cryptographic security definition or proof.

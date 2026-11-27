@@ -54,6 +54,34 @@ Thus $H_2$ is the order-two Rényi entropy (collision entropy) of the normalized
 compatible-pair weights, while $N_{\mathrm{eff}}$ is their
 inverse collision probability~\cite{renyi1961}.
 
+There are two levels of counting in these definitions. The
+statistic $S$ counts distinct supported difference-vector pairs
+$(v,w)$ satisfying the modular constraint. By contrast, $M$
+weights each such pair by the number of opening-pair realizations
+represented by $v$ in the first channel and by $w$ in the second
+channel. Thus $M$ is the total mass after multiplicities have been
+attached, whereas $S$ is an unweighted support count. In general,
+neither quantity can be substituted for the other.
+
+More explicitly, when $\nu_1(v)$ and $\nu_2(w)$ arise from the
+opening-difference construction in Section~II, the product
+$\nu_1(v)\nu_2(w)$ counts the Cartesian combinations of the two
+opening pairs that produce the difference pair $(v,w)$. Summing
+these products over $\mathcal P(\tau)$ therefore counts all such
+combinations whose transformed differences meet the target
+constraint. The squared-weight sum $Q$ has a different role: it
+measures concentration of this mass and is the denominator in the
+collision probability. It is not itself a count of opening
+quadruples.
+
+This distinction explains why the entropy statistic is calculated
+from the normalized pair weights rather than from $S$ alone.
+Two compatible sets can have the same number of supported pairs
+but different multiplicity profiles, and hence different values
+of $Q$, $N_{\mathrm{eff}}$, and $H_2$. Conversely, a larger $S$
+does not necessarily imply a larger effective count if a small
+number of pairs carry a disproportionate share of the total mass.
+
 \subsection{Image-Class Aggregation}
 
 For channel $i\in\{1,2\}$, let $K_i$ act on the support of

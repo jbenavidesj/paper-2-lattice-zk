@@ -36,44 +36,44 @@ v=K_1^{-1}(\tau-K_2w)\pmod q.
 \]
 After centered lifting, the candidate is checked against the
 integer support of the other histogram and its multiplicity is
-retrieved. Traversing the smaller support reduces the number of matrix-vector solves; storing the larger support in a hash table uses $O(n_{\\max})$ auxiliary storage. This is a time--space tradeoff: storing the smaller support instead would reduce table storage but require traversing the larger support.
+retrieved. Traversing the smaller support reduces the number of matrix-vector solves; storing the larger support in a hash table uses $O(n_{\max})$ auxiliary storage. This is a time--space tradeoff: storing the smaller support instead would reduce table storage but require traversing the larger support.
 
 \begin{algorithm}[t]
 \caption{Direct compatible-difference enumeration}
 \label{alg:direct-compatible}
 \begin{algorithmic}[1]
-\REQUIRE Difference histograms $\nu_1,\nu_2$, invertible
+\Require Difference histograms $\nu_1,\nu_2$, invertible
 matrices $K_1,K_2$, target $\tau$, prime $q$
-\ENSURE $M,Q,S,\mu_{\max}$
-\STATE Initialize $M\gets0$, $Q\gets0$, $S\gets0$,
+\Ensure $M,Q,S,\mu_{\max}$
+\State Initialize $M\gets0$, $Q\gets0$, $S\gets0$,
 $\mu_{\max}\gets0$
-\IF{$|\operatorname{supp}(\nu_1)|\leq
+\If{$|\operatorname{supp}(\nu_1)|\leq
 |\operatorname{supp}(\nu_2)|$}
-  \STATE Store $\nu_2$ in a hash table keyed by integer vectors
-  \FORALL{$v\in\operatorname{supp}(\nu_1)$}
-    \STATE $r\gets K_2^{-1}(\tau-K_1v)\pmod q$
-    \STATE $w\gets\operatorname{lift}_q(r)$ coordinatewise
-    \IF{$w\in\operatorname{supp}(\nu_2)$}
-      \STATE $\omega\gets\nu_1(v)\nu_2(w)$
-      \STATE $M\gets M+\omega$; $Q\gets Q+\omega^2$
-      \STATE $S\gets S+1$; $\mu_{\max}\gets
+  \State Store $\nu_2$ in a hash table keyed by integer vectors
+  \ForAll{$v\in\operatorname{supp}(\nu_1)$}
+    \State $r\gets K_2^{-1}(\tau-K_1v)\pmod q$
+    \State $w\gets\operatorname{lift}_q(r)$ coordinatewise
+    \If{$w\in\operatorname{supp}(\nu_2)$}
+      \State $\omega\gets\nu_1(v)\nu_2(w)$
+      \State $M\gets M+\omega$; $Q\gets Q+\omega^2$
+      \State $S\gets S+1$; $\mu_{\max}\gets
       \max(\mu_{\max},\omega)$
-    \ENDIF
-  \ENDFOR
+    \EndIf
+  \EndFor
 \ELSE
-  \STATE Store $\nu_1$ in a hash table keyed by integer vectors
-  \FORALL{$w\in\operatorname{supp}(\nu_2)$}
-    \STATE $r\gets K_1^{-1}(\tau-K_2w)\pmod q$
-    \STATE $v\gets\operatorname{lift}_q(r)$ coordinatewise
-    \IF{$v\in\operatorname{supp}(\nu_1)$}
-      \STATE $\omega\gets\nu_1(v)\nu_2(w)$
-      \STATE $M\gets M+\omega$; $Q\gets Q+\omega^2$
-      \STATE $S\gets S+1$; $\mu_{\max}\gets
+  \State Store $\nu_1$ in a hash table keyed by integer vectors
+  \ForAll{$w\in\operatorname{supp}(\nu_2)$}
+    \State $r\gets K_1^{-1}(\tau-K_2w)\pmod q$
+    \State $v\gets\operatorname{lift}_q(r)$ coordinatewise
+    \If{$v\in\operatorname{supp}(\nu_1)$}
+      \State $\omega\gets\nu_1(v)\nu_2(w)$
+      \State $M\gets M+\omega$; $Q\gets Q+\omega^2$
+      \State $S\gets S+1$; $\mu_{\max}\gets
       \max(\mu_{\max},\omega)$
-    \ENDIF
-  \ENDFOR
-\ENDIF
-\RETURN $(M,Q,S,\mu_{\max})$
+    \EndIf
+  \EndFor
+\EndIf
+\Return $(M,Q,S,\mu_{\max})$
 \end{algorithmic}
 \end{algorithm}
 

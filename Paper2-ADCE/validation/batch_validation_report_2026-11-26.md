@@ -2,7 +2,7 @@
 
 **Date:** 2026-11-26  
 **Repository:** `jbenavidesj/paper-2-lattice-zk`  
-**Dataset:** `experiments/experiment_data.csv`
+**Dataset:** `Paper2-ADCE/experiments/experiment_data.csv`
 
 ## 1. SageMathCell batch execution
 
@@ -19,34 +19,20 @@ The 28 unordered message pairs were evaluated in seven batches of four pairs eac
 | 7 | 25–28 | 16 | PASS |
 | **Total** | **1–28** | **112** | **7/7 batches PASS** |
 
-Each batch reported `BATCH VALIDATION ... 16 records — PASS`. The first and last record of each batch were included in the returned console excerpts.
-
 ## 2. Canonical CSV structural audit
 
-The repository copy of `experiments/experiment_data.csv` was fetched and parsed with CSV quoting respected. The audit found:
+The canonical CSV was parsed with CSV quoting respected. It contains 112 data rows, 28 distinct unordered message pairs, 28 rows per configuration, 112 unique pair–configuration keys, and the `DIRECT_IMAGE_MATCH` label on every row.
 
-- 112 data rows (excluding the header).
-- 28 distinct pair indices.
-- 28 records for each configuration: STAR, CONVENTIONAL, HYBRID_A, HYBRID_B.
-- 112 distinct pair–configuration keys; no duplicate pair–configuration records.
-- Every row carries the `DIRECT_IMAGE_MATCH` validation label.
+## 3. Full batch-export reconciliation
 
-**Structural audit: PASS.**
+The later archival reconciliation report, `full_batch_export_reconciliation_2026-11-26.md`, records comparison of all seven complete batch exports against the canonical dataset, not merely the first and last records. It reports 16/16 records matched in each batch and 112/112 overall. Integer-valued fields (`M`, `Q`, `S`, `mu_max`) matched exactly; `H2` matched to the precision represented in the CSV. Pair/configuration identity, message pair, and parameter tuple were also reconciled.
 
-## 3. Cross-check against the returned batch excerpts
+The supplemental support-count ledger preserves `support1` and `support2` for all 112 records. The canonical CSV intentionally leaves these fields blank for pairs 1–14; this is documented provenance, not a failed result.
 
-The first and last records shown in each of the seven SageMathCell batch outputs (14 endpoint records total) were located in the canonical CSV.
+## 4. Reconciliation scope and limitation
 
-For all 14 endpoints, the integer-valued fields `M`, `Q`, `S`, and `mu_max` agree exactly. The `H2` values agree to the precision retained in the CSV; the small final-digit differences are decimal display/serialization precision only.
-
-**Endpoint cross-check: 14/14 PASS.**
-
-## 4. Scope and audit limitation
-
-The returned console excerpts contain the first and last records of each batch, not all 16 records from every batch. Therefore this report does **not** claim an independent row-by-row comparison of all 112 newly computed batch outputs against the CSV. The complete CSV passes its structural audit and carries the existing `DIRECT_IMAGE_MATCH` labels; the 14 records actually exposed in the batch excerpts match the CSV as described above.
-
-For a fully reproducible archival record of this particular seven-batch run, retain/export all 16 rows from each batch and compare the combined 112 rows with the canonical CSV.
+The 112/112 result is a cross-check of archived SageMathCell batch exports against the canonical CSV. It is not an independent third-party replication, and it does not replace the mathematical proofs or a fresh execution from a clean local SageMath installation. The source-level audit and unit-test script provide separate checks, but this report does not claim a new execution of all 112 cases in the current audit session.
 
 ## 5. Conclusion
 
-The seven SageMathCell batches completed successfully (112 evaluations reported across seven PASS results). The canonical repository CSV independently passes the 112-row structural audit, and all 14 batch endpoints supplied in the console excerpts match their corresponding CSV records. The limitation in Section 4 should remain explicit until complete batch-level exports are archived.
+The archived seven-batch record reports 7/7 successful batches and 112/112 rows reconciled with zero discrepancies. This supports computational data integrity for the specified finite instance only; it is not a cryptographic security proof or a universal performance claim.

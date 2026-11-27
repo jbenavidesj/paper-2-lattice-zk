@@ -88,8 +88,11 @@ rather than a single representative.
 For positive opening-difference multiplicities $\nu_1(v)$ and
 $\nu_2(w)$, define
 \[
-\mathcal P(\tau)=\{(v,w):\nu_1(v)>0,\ \nu_2(w)>0,\
-K_1v+K_2w=\tau\pmod q\}.
+\begin{aligned}
+\mathcal P(\tau)=\{(v,w):{}&
+\nu_1(v)>0,\;\nu_2(w)>0,\\
+&K_1v+K_2w=\tau\pmod q\}.
+\end{aligned}
 \]
 The direct statistics are
 \[
@@ -218,9 +221,10 @@ $S$, and update $\mu_{\max}$.
 With expected constant-time hash lookup and dense matrix-vector
 multiplication in dimension $d$, expected time is
 \[
-O(n_{\max}+d^2n_{\min}),
-\quad n_{\max}=\max(n_1,n_2),\quad
-n_{\min}=\min(n_1,n_2),
+\begin{aligned}
+& O(n_{\max}+d^2n_{\min}),\qquad n_{\max}=\max(n_1,n_2),\\
+& n_{\min}=\min(n_1,n_2).
+\end{aligned}
 \]
 and hash-table storage is $O(n_{\max})$. This is the stated time--space tradeoff: the larger support is indexed to reduce the number of matrix-vector solves; indexing the smaller support would reduce storage but increase the number of solves. For fixed $d$, the
 matching stage is expected $O(n_1+n_2)$. This is not an

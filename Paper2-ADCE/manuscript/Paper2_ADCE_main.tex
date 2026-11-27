@@ -32,11 +32,11 @@ This paper studies weighted compatibility statistics for pairs of
 integer difference vectors subject to a modular linear constraint.
 It defines a direct enumeration procedure that solves the compatibility
 equation for one channel and uses centered representatives to test
-membership in the other channel's finite support. We prove sufficient
-conditions under which modular image aggregation and direct enumeration
-are equivalent: invertibility of the channel matrices, together with
-the support bound $4R<q$, guarantees injectivity and exact centered
-recovery for supports contained in $[-2R,2R]^d$. The direct procedure
+membership in the other channel's finite support. We prove sufficient conditions under which a single-candidate direct
+implementation agrees with image-class aggregation: invertibility of
+the channel matrices, together with the support bound $4R<q$,
+guarantees injectivity and exact centered recovery for supports
+contained in $[-2R,2R]^d$. The direct procedure
 avoids constructing intermediate image-class summaries. After
 precomputing the matrix inverses, it has expected matching time
 $O(n_{\max}+d^2n_{\min})$ with $O(n_{\max})$ auxiliary storage;
@@ -73,9 +73,9 @@ The central finite-support condition is simple: when the channel
 matrices are invertible over $\mathbb F_q$ and each difference support
 lies in $[-2R,2R]^d$, the inequality $4R<q$ guarantees injectivity
 of reduction modulo $q$ on that support and exact recovery by centered
-lifting. Under these conditions, modular image aggregation and direct
-compatibility enumeration count the same supported pairs with the
-same multiplicities.
+lifting. Under these conditions, the single-candidate direct implementation
+and modular image aggregation count the same supported pairs with
+the same multiplicities.
 
 The direct procedure solves the compatibility equation for one
 channel, centered-lifts the modular candidate, and checks membership
@@ -89,8 +89,8 @@ The paper makes three contributions. First, it defines weighted
 compatibility statistics, including total mass, squared-weight mass,
 support-pair count, maximum compatible weight, and collision entropy.
 Second, it establishes sufficient injectivity and centered-recovery
-conditions and proves equivalence of the two computations under those
-conditions. Third, it evaluates the methods on a fixed instance with
+conditions and proves that the single-candidate direct implementation
+agrees with image-class aggregation under those conditions. Third, it evaluates the methods on a fixed instance with
 $q=17$, $R=2$, eight three-bit messages, all 28 unordered message
 pairs, and four ordered configurations. The 112 records agree across
 the two implementations. The observed configuration differences are

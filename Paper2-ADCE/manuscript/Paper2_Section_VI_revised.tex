@@ -140,7 +140,7 @@ O(n_{\max}+d^2n_{\min}),
 \quad n_{\max}=\max(n_1,n_2),\quad
 n_{\min}=\min(n_1,n_2),
 \]
-and auxiliary storage is $O(n_{\max})$. For fixed $d$, the
+and hash-table storage is $O(n_{\max})$. This is the stated time--space tradeoff: the larger support is indexed to reduce the number of matrix-vector solves; indexing the smaller support would reduce storage but increase the number of solves. For fixed $d$, the
 matching stage is expected $O(n_1+n_2)$. This is not an
 asymptotic improvement over hash-based image aggregation, which
 can also achieve linear expected matching time after histogram

@@ -69,6 +69,26 @@ z-z'=d\}.
 \]
 Its support is contained in $[-2R,2R]^4\cap\mathbb Z^4$.
 
+Equivalently, the multiplicity can be written using indicator
+functions as
+\[
+\nu_{t,t'}(d)=
+\sum_{z\in D_R^4}
+\mathbf 1_{\mathcal O_t}(z)
+\mathbf 1_{\mathcal O_{t'}}(z-d),
+\]
+where the indicator is understood to be zero outside $D_R^4$.
+This representation gives two immediate consistency identities:
+\[
+\sum_{d\in\mathbb Z^4}\nu_{t,t'}(d)
+=|\mathcal O_t|\,|\mathcal O_{t'}|,
+\qquad
+\nu_{t,t'}(d)=\nu_{t',t}(-d).
+\]
+The first identity counts every ordered pair of valid openings
+exactly once, through its difference; the second follows by
+exchanging the two openings. Both identities hold independently
+of the matrix maps applied to the differences.
 \subsection{Matrix Channels and Target}
 
 The two matrix channels use the fixed matrices

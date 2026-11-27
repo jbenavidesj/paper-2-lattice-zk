@@ -1,8 +1,8 @@
-# Experimental data and statistical audit — 2026-11-26
+# Experimental data and statistical audit — 2026-11-27
 
 ## Scope and method
 
-The canonical CSV `experiments/experiment_data.csv` was fetched from the repository and parsed independently. All reported statistics were recomputed from its 112 rows. This audit did not rerun the SageMath experiment engine; it verifies internal arithmetic, table summaries, and consistency of the statistical summaries with the canonical CSV.
+The canonical CSV `experiments/experiment_data.csv` was independently parsed and all reported arithmetic and inferential summaries were recomputed from its 112 rows. This audit verifies internal arithmetic, table summaries, and statistical calculations. It does not rerun the SageMath experiment engine.
 
 ## Structural checks
 
@@ -10,20 +10,12 @@ The canonical CSV `experiments/experiment_data.csv` was fetched from the reposit
 - Exactly one row for each pair/configuration combination (112 unique keys).
 - 28 rows per configuration.
 - All rows carry `DIRECT_IMAGE_MATCH`.
-- The support-count supplement contains 112 rows and one matching pair/configuration key for each canonical record. For pairs 1–14 the support counts are sourced from the seven SageMathCell batch exports; for pairs 15–28 they match both the canonical CSV and batch exports.
-- The canonical CSV intentionally has 56 blank support-count cells (both support fields for pairs 1–14). This is documented and is not a missing-result error; the supplement preserves the recovered values without altering the canonical dataset.
+- The support-count supplement contains 112 rows and one matching pair/configuration key for each canonical record.
+- The canonical CSV intentionally has 56 blank support-count cells (both support fields for pairs 1–14). The supplement preserves recovered values without altering the canonical dataset.
 
 ## Recomputed H2 and inequalities
 
-For every row, recomputed
-[
-H_2^{*}=log_2(M^2/Q)
-]
-agrees with the CSV H2 to within (10^{-12}). Every row also satisfies
-[
-1le M^2/Qle S,qquad mu_{max}le M.
-]
-No invalid zero-mass row occurs in this data set. All 112 H2 values are defined and all 112 rows satisfy the inequalities.
+For every row, recomputed (H_2=\log_2(M^2/Q)) agrees with CSV H2 to within (10^{-12}). Every row satisfies (1\le M^2/Q\le S) and (mu_{\max}\le M). No zero-mass row occurs; all 112 entropies are defined.
 
 ## Recomputed descriptive summaries
 
@@ -36,24 +28,26 @@ Sample standard deviations (denominator (n-1)) and medians were used.
 | HYBRID_A | 4.899172 | 4.890392 | 0.417215 | 4.153684 | 5.687208 |
 | HYBRID_B | 4.890102 | 5.105213 | 0.558865 | 3.572922 | 5.540994 |
 
-The H2 summaries match the manuscript table to the displayed precision. The means and other displayed summaries of M, Q, S, and mu_max in the canonical table were also recomputed from the same 28 rows and agree to the displayed precision.
+The H2 summaries and the displayed summaries of M, Q, S, and mu_max agree with the manuscript tables to displayed precision.
 
-## Recomputed factorial effects
+## Recomputed factorial effects and paired tests
 
-For each pair, using the manuscript's coding (h_{00}=mathrm{CONVENTIONAL}), (h_{11}=mathrm{STAR}), (h_{10}=mathrm{HYBRID_A}), and (h_{01}=mathrm{HYBRID_B}), the contrasts were recalculated. The results are:
+For each of the 28 unordered message pairs, the manuscript's coding was used: (h_{00}=\mathrm{CONVENTIONAL}), (h_{11}=\mathrm{STAR}), (h_{10}=\mathrm{HYBRID\_A}), and (h_{01}=\mathrm{HYBRID\_B}). Each factorial contrast is therefore based on 28 paired values, not 112 independent observations; the one-sample tests have (df=27).
 
-| Effect | Mean | Median | Sample SD | Min | Max | Positive/Negative/Zero |
-|---|---:|---:|---:|---:|---:|---:|
-| E1 | 0.114389 | 0.000000 | 0.271693 | -0.238086 | 0.888883 | 13/8/7 |
-| E2 | 0.105319 | 0.079074 | 0.242166 | -0.246932 | 0.580306 | 16/11/1 |
-| E12 | -0.007377 | 0.000000 | 0.022172 | -0.059638 | 0.039230 | 7/13/8 |
+| Effect | Mean | Sample SD | t | Two-sided p | Holm-adjusted p |
+|---|---:|---:|---:|---:|---:|
+| E1 | 0.114389 | 0.271693 | 2.227833 | 0.034417 | 0.087973 |
+| E2 | 0.105319 | 0.242166 | 2.301294 | 0.029324 | 0.087973 |
+| E12 | -0.007377 | 0.022172 | -1.760621 | 0.089627 | 0.089627 |
 
-The 95% one-sample t confidence intervals recompute to:
+The two-sided p-values were recomputed from the paired-contrast t statistics with 27 degrees of freedom. Holm adjustment was recomputed across the three two-sided tests. None is significant at the 5% family-wise level.
+
+Pointwise 95% one-sample t confidence intervals (not simultaneous intervals) are:
 - E1: [0.009037, 0.219740]
 - E2: [0.011417, 0.199221]
 - E12: [-0.015975, 0.001220]
 
-These agree with the manuscript table.
+These agree with the manuscript table. Holm controls the family-wise error rate for the three tests; the pointwise confidence intervals are not Holm-adjusted simultaneous intervals.
 
 ## Rank, top-place, and pairwise summaries
 
@@ -64,7 +58,7 @@ Using average ranks for exact ties:
 - 20 pairs have a unique first place and eight have a shared first place.
 - All six pairwise win/loss/tie counts match the manuscript table.
 
-Spearman correlations, recomputed as Pearson correlations of average ranks, are:
+Spearman correlations, computed as Pearson correlations of average ranks, are:
 | | STAR | CONVENTIONAL | HYBRID_A | HYBRID_B |
 |---|---:|---:|---:|---:|
 | STAR | 1.000000 | 0.804494 | 0.827965 | 0.955867 |
@@ -72,16 +66,12 @@ Spearman correlations, recomputed as Pearson correlations of average ranks, are:
 | HYBRID_A | 0.827965 | 0.947152 | 1.000000 | 0.799069 |
 | HYBRID_B | 0.955867 | 0.847091 | 0.799069 | 1.000000 |
 
-The mean of the six off-diagonal correlations is 0.863606. These values agree with the manuscript table.
+The mean of the six off-diagonal correlations is 0.863606. The Friedman statistic is 3.31818 with p=0.34512 and Kendall's W=0.03950. These values agree with the manuscript tables.
 
-## Inferential statistics limitation
+## Interpretation and scope
 
-The CSV and manuscript table contain Holm-adjusted p-values 0.087973, 0.087973, and 0.089627 for E1, E2, and E12, respectively. The corresponding unadjusted p-values are recorded in the project analysis notes as 0.034417, 0.029324, and 0.089627. The present audit independently recomputed the effects, sample standard deviations, and t confidence intervals, but did not independently recompute the t-test p-values and Holm adjustment in this run. Thus, the p-value entries remain consistent with the prior analysis record but are not newly independently verified here. The manuscript's conservative conclusion—no effect significant after Holm correction at family-wise 0.05—should be retained.
-
-## Manuscript correction
-
-The main manuscript contained four doubled LaTeX escapes in the introduction: one `\\\\tau` and three `\\\\cite` command forms. They have been corrected to standard single-backslash LaTeX commands and the updated file was fetched from GitHub for verification.
+The numerical results are descriptive for the specified fixed finite instance. The paired contrasts show nominal unadjusted p-values below 0.05 for E1 and E2, but neither remains significant after Holm correction. The audit validates arithmetic and internal consistency; it does not establish a general performance advantage, a cryptographic security property, or independent third-party replication.
 
 ## Conclusion
 
-No arithmetic inconsistency was found in the 112 canonical rows, H2 values, stated inequalities, descriptive summaries, factorial effect summaries, confidence intervals, mean ranks, tie-aware first-place counts, pairwise comparisons, or Spearman correlations. The p-values have not been independently recomputed in this audit and should remain explicitly qualified as inherited from the previous analysis. The audit validates the internal consistency of the finite experiment record, not the generality of the scientific conclusions.
+No arithmetic inconsistency was found in the canonical rows, entropy values, inequalities, descriptive summaries, factorial contrasts, p-values, Holm adjustment, confidence intervals, ranks, pairwise comparisons, or Spearman correlations. The inferential conclusion remains: no factorial effect is statistically significant after Holm correction at the 5% family-wise level.

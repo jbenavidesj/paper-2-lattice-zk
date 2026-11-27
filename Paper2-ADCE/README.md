@@ -68,3 +68,7 @@ VALIDATION: 112 records; 28 pairs; 4 configurations — PASS
 The script also prints the opening-count vector and two endpoint records as quick diagnostics. This execution has not been claimed as completed until its output is returned and checked.
 
 For a local SageMath installation, load the modular files in dependency order using the `load(...)` commands in `experiments/run_experiments.sage`, then call `run_canonical_experiments()`. To write a newly computed CSV, call `write_experiment_csv(rows)`.
+
+## Validation record
+
+The seven-batch execution summary and canonical CSV structural audit are documented in `validation/batch_validation_report_2026-11-26.md`. The report distinguishes the successful batch PASS outputs and structural CSV checks from the still-pending independent row-by-row comparison of all 112 batch outputs.

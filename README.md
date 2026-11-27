@@ -1,97 +1,47 @@
-# A Unified Lattice-Based Framework for Post-Quantum Cryptography and Privacy-Preserving Machine Learning
+# Paper 2 — Direct Enumeration of Compatible Modular Differences
 
-[![ORCID](https://shields.io)](https://orcid.org)
-[![License](https://shields.io)](https://opensource.org)
-[![Language](https://shields.io)](https://rust-lang.org)
+This private repository contains the manuscript, mathematical model, SageMath implementation, canonical finite-instance data, and validation records for:
 
-## Overview
-This repository documents an ongoing independent research program investigating lattice-based cryptography, fully homomorphic encryption (FHE), zero-knowledge proofs, and privacy-preserving machine learning.
+**Direct Enumeration of Compatible Modular Differences under Finite-Support Conditions**
 
-The project explores the relationship between cryptographic constructions, implementation-aware security, hardware optimization, and empirical evaluation. Its goals include developing and analyzing candidate implementations, establishing reproducible benchmarks, and evaluating relevant security assumptions.
+## Project layout
 
-The research program is organized into interconnected work packages covering theoretical constructions, software implementation, performance evaluation, and security analysis.
+- `Paper2-ADCE/manuscript/` — IEEEtran master source, Sections II–VI, and canonical tables.
+- `Paper2-ADCE/model/` — frozen matrices and scalar-opening model.
+- `Paper2-ADCE/algorithms/` — direct enumeration and image-class aggregation.
+- `Paper2-ADCE/experiments/` — canonical CSV and reproducible SageMath runners.
+- `Paper2-ADCE/tests/` — unit tests.
+- `Paper2-ADCE/validation/` — mathematical, statistical, implementation, literature, and data-audit records.
+- `.github/workflows/paper2-ieee-typeset.yml` — automated IEEEtran PDF build for the review branch.
 
-**Project status:** Research and implementation in progress.
+## Reproduce the experiment
 
-**Researcher:** Juan Benavides J.  
-**Research area:** Applied Cryptography and Cybersecurity
-
----
-
-## Core Mathematical Foundation
-
-The underlying research explores cryptosystems operating over the cyclotomic ring:
-\[R_q = \mathbb{Z}_q[X] / \langle X^n + 1 \rangle\]
-
-Where \(n\) denotes the polynomial degree and \(q\) represents the prime modulus matching the NTT (Number Theoretic Transform) criteria. 
-
-The theoretical focus of this program targets the design of an **Asymmetric Modular Reduction Paradigm**. The investigation models a simplified Learning With Errors (LWE) relationship:
-
-\[\mathbf{c} = (\mathbf{a} \cdot \mathbf{s} + \mathbf{e}) \pmod q\]
-
-A primary objective of this ongoing work is to establish the formal mathematical proofs and conditional limits under which modular reduction boundaries interact with the error noise vector \(\mathbf{e}\), analyzing how coefficient reductions modulo \(q\) affect overall cryptographic variance propagation.
-
----
-
-## Proposed Repository Architecture
-
-```text
-📁 lattice-fhe-ppml/
-│
-├── 📁 src/                  # Development-stage cryptographic primitives
-│   ├── main.rs              # Execution entry point
-│   ├── poly_reduction.rs    # Core modular reduction research modules (Paper 3)
-│   ├── nizk_proof.rs        # Logarithmic zero-knowledge verifier models (Paper 2)
-│   └── crypto_utils.rs      # Mathematical utilities for NTT operations
-│
-├── 📁 benches/              # High-precision execution benchmarking setup
-│   └── throughput_tests.rs  # Preliminary latency evaluation environments (Paper 4)
-│
-├── 📜 Cargo.toml            # Rust dependency management and targets
-├── 📜 LICENSE               # Apache 2.0 formal licensing file
-└── 📜 README.md             # Technical infrastructure documentation
-```
-
----
-
-## Targeted Performance Profile \& Benchmarking Parameters
-
-The framework's implementation phases are designed to be evaluated on isolated Intel Xeon architectures utilizing **AVX-512** vector extensions. A primary engineering goal is enforcing execution-time determinism across modular reduction loops to mitigate remote and local timing side-channel leakage.
-
-### Preliminary Target Metrics (Estimated Experimental Milestones)
-
-| Cryptographic Operation | Target Lattice Parameters (\(n, \log q\)) | Baseline Reference (ms) | Target Performance (ms) | Projected Optimization Impact |
-| :--- | :--- | :--- | :--- | :--- |
-| **Polynomial Mult (NTT)** | \(n=4096, \log q=109\) | 4.12 | \(\mathbf{2.71}\) | Anticipated Acceleration |
-| **Homomorphic Addition** | \(n=8192, \log q=218\) | 0.85 | \(\mathbf{0.51}\) | Algorithmic Optimization |
-| **Bootstrapping Loop** | \(n=4096, \log q=109\) | 124.50 | \(\mathbf{82.17}\) | Target Variance Suppression |
-| **NIZK Proof Generation**| \(n=8192\), High-Dim | 18.40 | \(\mathbf{3.12}\) | Projected Logarithmic Scale |
-
-*Note: The metrics above represent preliminary project design goals and targeted milestones. Comprehensive verification under rigorous hardware profiling, explicit memory access audits, and active physical adversarial testing constitute active phases of this research program.*
-
----
-
-## Compilation \& Preliminary Evaluation
-
-To build the current development binaries and evaluate host architecture vector allocation, use the following compilation pipeline:
+From the repository root, with SageMath installed:
 
 ```bash
-# Clone the ongoing research repository
-git clone https://github.com
-cd lattice-fhe-ppml
-
-# Compile with target-cpu optimization flags for vector allocation testing
-RUSTFLAGS="-C target-cpu=native" cargo build --release
-
-# Run the preliminary benchmarking framework
-cargo test
+sage Paper2-ADCE/tests/unit_tests.sage
+sage Paper2-ADCE/experiments/run_experiments.sage
 ```
 
----
+The experiment runner checks agreement between direct enumeration and image aggregation across the 112 canonical configuration–pair records. It can write a newly computed CSV; the committed `experiments/experiment_data.csv` remains the canonical reported dataset.
 
-## Academic Pathway \& Verification Context
-This framework forms the implementation basis for an active doctoral dissertation research program titled *«A Unified Lattice-Based Framework for Post-Quantum Cryptography and Privacy-Preserving Machine Learning»*. This work is being prepared as a submission proposal to be explored via the *Individual Admission Eligibility Screening (Ronbun Hakase)* pathway at the **University of Tokyo**'s **Graduate School of Information Science and Technology**.
+For a self-contained SageMathCell validation, open `Paper2-ADCE/experiments/sagecell_full_validation.sage` and evaluate its contents in a worksheet.
 
----
-## License
-This framework is licensed under the **Apache License 2.0**. Review the accompanying `LICENSE` file for explicit details regarding patent grant concessions and litigation rescission safety boundaries.
+## Compile the manuscript
+
+From `Paper2-ADCE/manuscript/`:
+
+```bash
+pdflatex -interaction=nonstopmode -halt-on-error Paper2_ADCE_main.tex
+pdflatex -interaction=nonstopmode -halt-on-error Paper2_ADCE_main.tex
+```
+
+The GitHub Actions workflow performs this two-pass build and uploads the PDF, extracted text, and logs as a workflow artifact. Build products are not committed to the source tree.
+
+## Frozen experimental scope
+
+The canonical experiment uses (q=17), (R=2), eight three-bit messages, all 28 unordered message pairs, and four configurations (112 records). Results are specific to this finite instance. They are not a cryptographic security proof, an independent third-party replication, or a universal performance claim.
+
+## Development status
+
+The review branch is the active working line for Paper 2. The default `main` branch is kept separate from the manuscript review work. Consult the dated reports in `Paper2-ADCE/validation/` for the scope and results of each audit.

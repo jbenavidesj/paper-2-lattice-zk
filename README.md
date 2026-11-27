@@ -23,7 +23,7 @@ sage Paper2-ADCE/tests/unit_tests.sage
 sage Paper2-ADCE/experiments/run_experiments.sage
 ```
 
-The experiment runner checks agreement between direct enumeration and image aggregation across the 112 canonical configuration–pair records. It can write a newly computed CSV; the committed `experiments/experiment_data.csv` remains the canonical reported dataset.
+The experiment runner checks agreement between direct enumeration and image aggregation across 112 configuration–pair evaluations. It can write a newly computed CSV; the canonical reported dataset is `Paper2-ADCE/experiments/experiment_data.csv`.
 
 For a self-contained SageMathCell validation, open `Paper2-ADCE/experiments/sagecell_full_validation.sage` and evaluate its contents in a worksheet.
 
@@ -40,8 +40,8 @@ The GitHub Actions workflow performs this two-pass build and uploads the PDF, ex
 
 ## Frozen experimental scope
 
-The canonical experiment uses (q=17), (R=2), eight three-bit messages, all 28 unordered message pairs, and four configurations (112 records). Results are specific to this finite instance. They are not a cryptographic security proof, an independent third-party replication, or a universal performance claim.
+The canonical experiment uses q=17, R=2, eight three-bit messages, all 28 unordered message pairs, and four configurations (112 records). Results are specific to this finite instance. They are not a cryptographic security proof, an independent third-party replication, or a universal performance claim.
 
 ## Development status
 
-The review branch is the active working line for Paper 2. The default `main` branch is kept separate from the manuscript review work. Consult the dated reports in `Paper2-ADCE/validation/` for the scope and results of each audit.
+The review branch is the active working line for Paper 2. The default `main` branch is kept separate from manuscript review work. Consult the dated reports in `Paper2-ADCE/validation/` for audit scope and results.

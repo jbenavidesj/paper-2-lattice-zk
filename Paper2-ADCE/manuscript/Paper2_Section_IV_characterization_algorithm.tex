@@ -116,6 +116,38 @@ an implementation must retain the original integer
 representatives associated with modular residues rather than
 assuming centered lifting is exact.
 
+\subsection{Implementation Details and Boundary Cases}
+
+The hash table stores one entry for each distinct supported
+integer vector in the indexed histogram, with the corresponding
+histogram multiplicity as its value. The key is the full
+four-coordinate integer vector, not its image under $K_i$.
+Accordingly, the membership query tests equality in the original
+difference support and retrieves the exact multiplicity required
+to form $\omega(v,w)$. This choice is consistent with the
+single-candidate centered-recovery condition: modular arithmetic
+generates a candidate, while the integer support table certifies
+that the candidate is an actual supported vector.
+
+The two branches are symmetric. If the supports have equal
+cardinality, the first branch is selected; either choice traverses
+one support once and stores the other. If either support is empty,
+the smaller-support loop has no iterations, and the initialized
+statistics remain zero. This agrees with the empty-compatible-set
+convention in Section~III. In particular, the entropy is not
+evaluated in this case; for a nonempty result it can be computed
+from the returned accumulators as $H_2=\log_2(M^2/Q)$.
+
+The modular inverses depend only on $K_1,K_2$ and $q$, not on the
+target $\tau$. They can therefore be computed once and reused
+across message pairs and configurations whenever the matrices
+and modulus are unchanged. Each iteration then consists of a
+matrix-vector product and subtraction in $\mathbb F_q$, a
+coordinatewise centered lift, one hash-table lookup, and constant
+many accumulator updates. The lookup returns a stored
+multiplicity; it does not require enumerating the opening pairs
+that contributed to that histogram entry.
+
 \subsection{Complexity}
 
 Let $n_i=|\operatorname{supp}(\nu_i)|$,

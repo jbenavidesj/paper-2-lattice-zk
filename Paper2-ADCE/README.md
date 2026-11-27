@@ -25,19 +25,16 @@ The canonical data were cross-checked using direct compatibility enumeration and
 
 ## LaTeX integration
 
-Place the two section files and the table file in the same manuscript source directory. Include Section V with:
+The integrated IEEEtran master draft is `manuscript/Paper2_ADCE_main.tex`. It inputs Sections II–VI in order; Section V inputs `Paper2_canonical_tables.tex`. Keep all these files in the same manuscript directory.
 
-```latex
-\input{Paper2_Section_V_revised.tex}
+Compile locally from `Paper2-ADCE/manuscript/` with two LaTeX passes:
+
+```bash
+pdflatex Paper2_ADCE_main.tex
+pdflatex Paper2_ADCE_main.tex
 ```
 
-Include Section VI with:
-
-```latex
-\input{Paper2_Section_VI_revised.tex}
-```
-
-The main manuscript must provide the IEEEtran document class and any packages required by its other sections. This directory is a component package, not yet a complete standalone manuscript.
+The master file is an integration draft, not yet a submission-ready source. It contains explicit TODO markers for author/affiliation, final editorial review of title and abstract, verified references, and final IEEE formatting. A LaTeX compilation has not yet been run.
 
 ## Data fields
 

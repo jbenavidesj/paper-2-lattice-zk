@@ -90,7 +90,7 @@ jobs:
       - name: Upload independent reproduction
         uses: actions/upload-artifact@v4
         with:
-          name: paper2-sagemath-reproduction-\${{ github.sha }}
+          name: paper2-sagemath-reproduction-${{ github.sha }}
           path: experiment_data_reproduced.csv
           if-no-files-found: error
           retention-days: 30

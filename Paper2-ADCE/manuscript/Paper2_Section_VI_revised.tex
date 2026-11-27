@@ -95,46 +95,49 @@ bijection with $\mathcal P(\tau)$, preserving their multiplicities.
 All four statistics consequently agree, as does the derived
 quantity $H_2$ whenever defined. \hfill$\square$
 
-\n\n\\textbf{Proposition 1 (Classwise factorization without injectivity).}
+\n\n\textbf{Proposition 1 (Classwise factorization without injectivity).}
 For each channel and image class, let
-\\(C_i(a)=\\{v\\in\\operatorname{supp}(\\nu_i):K_iv=a\\}\\).
-For every target \\tau, the four image-aggregation expressions
+\(C_i(a)=\{v\in\operatorname{supp}(\nu_i):K_iv=a\}\).
+For every target \(\tau\), the four image-aggregation expressions
 in Section~III equal the direct statistics, even if one or more
-sets \\(C_i(a)\\) contain multiple integer representatives.
+sets \(C_i(a)\) contain multiple integer representatives.
 
-\\textit{Proof.}
+\textit{Proof.}
 The compatible integer pairs are partitioned by their image-class
-pair \\( (a,b)\\) satisfying \\(a+b=\\tau\\). Within a fixed
+pair \((a,b)\) satisfying \(a+b=\tau\). Within a fixed
 class pair, distributivity gives
-\\[
-\\sum_{v\\in C_1(a)}\\sum_{w\\in C_2(b)}
-\\nu_1(v)\\nu_2(w)
+\[
+\sum_{v\in C_1(a)}\sum_{w\in C_2(b)}
+\nu_1(v)\nu_2(w)
 = A_{0,1}(a)A_{0,2}(b).
-\\]
+\]
 Applying the same factorization to the squared pair weights gives
-\\[
-\\sum_{v\\in C_1(a)}\\sum_{w\\in C_2(b)}
-\\nu_1(v)^2\\nu_2(w)^2
+\[
+\sum_{v\in C_1(a)}\sum_{w\in C_2(b)}
+\nu_1(v)^2\nu_2(w)^2
 = A_{1,1}(a)A_{1,2}(b).
-\\]
+\]
 The number of integer pairs in this class pair is
-\\( |C_1(a)||C_2(b)|=A_{2,1}(a)A_{2,2}(b)\\).
-Finally, because the multiplicities are positive on the supports,
-the maximum product over the Cartesian product of the two classes
-is the product of the two separate maxima,
-\\(A_{3,1}(a)A_{3,2}(b)\\). Summing the first three identities
-and taking the maximum in the fourth over all target-compatible
-class pairs proves the four aggregation formulas. No injectivity
-assumption is used. \\hfill$\\square$
+\[
+|C_1(a)||C_2(b)|=A_{2,1}(a)A_{2,2}(b).
+\]
+Finally, positivity of the multiplicities implies that the maximum
+product over the Cartesian product of the two classes is the product
+of the separate maxima, namely \(A_{3,1}(a)A_{3,2}(b)\).
+Summing the first three identities and taking the maximum in the
+fourth over all target-compatible class pairs proves the four
+aggregation formulas. No injectivity assumption is used.
+\hfill$\square$
 
-This proposition separates two logically different facts. The
-classwise aggregation identities are unconditional finite-sum
-identities; injectivity and centered recovery are needed only by
-the one-candidate direct enumeration implementation described
-above. In particular, a collision in a modular image class does
-not invalidate image aggregation, but it prevents a single
-centered-lifted representative from encoding the entire integer
-class unless the implementation stores all original representatives.
+The proposition clarifies the role of the hypotheses in the preceding
+theorems. Image-class aggregation is an exact partition of the
+integer compatible-pair set and therefore remains valid in the
+presence of modular collisions. Injectivity and centered recovery
+are needed only for the one-candidate direct implementation: when a
+class contains several integer representatives, a single centered
+lift does not identify the entire class, so the implementation must
+retain all original representatives associated with that residue.
+
 
 The image-class formulas in Section~III are valid as aggregation
 identities even when a modular image class contains multiple integer

@@ -37,9 +37,10 @@ conditions under which modular image aggregation and direct enumeration
 are equivalent: invertibility of the channel matrices, together with
 the support bound $4R<q$, guarantees injectivity and exact centered
 recovery for supports contained in $[-2R,2R]^d$. The direct procedure
-avoids constructing intermediate image-class summaries and has
-expected matching time $O(n_{\max}+d^2n_{\min})$ with
-$O(n_{\max})$ auxiliary storage. A finite experiment with
+avoids constructing intermediate image-class summaries. After
+precomputing the matrix inverses, it has expected matching time
+$O(n_{\max}+d^2n_{\min})$ with $O(n_{\max})$ auxiliary storage;
+the one-time inverse computation costs $O(d^3)$ field operations. A finite experiment with
 $q=17$, $R=2$, eight three-bit messages, 28 unordered message pairs,
 and four configurations yields 112 evaluations. The two computational
 methods agree on all reported records. The experimental comparisons

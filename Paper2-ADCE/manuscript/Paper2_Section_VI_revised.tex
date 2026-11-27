@@ -31,6 +31,23 @@ The exact support-specific condition is
 Invertibility alone does not rule out collisions between distinct
 integer representatives when this condition fails.
 
+The distinction between a box-wide bound and a support-specific
+condition matters when the actual histogram occupies only a small
+part of the ambient box. A particular support may remain injective
+even when the box bound is not satisfied, provided that no two
+supported vectors differ by a nonzero vector in $(q\mathbb Z)^d$.
+Conversely, if such a difference occurs, the two integer vectors
+have the same modular image despite invertibility of $K_i$.
+Invertibility separates residue classes in $\mathbb F_q^d$; it
+does not distinguish different integer lifts of the same residue.
+
+Accordingly, $4R<q$ is used here as a simple, verifiable sufficient
+hypothesis that applies uniformly to every possible support inside
+the stated box. It avoids requiring a separate collision search
+for each histogram. The theorem should not be read as asserting
+that the bound is necessary, or that injectivity fails whenever
+$4R\geq q$.
+
 \subsection{Exact Recovery by Centered Lifting}
 
 For odd $q$, define the coordinatewise centered lift by
@@ -53,6 +70,18 @@ If a more general support extends outside the centered interval,
 support injectivity alone is insufficient for exact centered
 recovery. An implementation must then retain a residue-keyed
 dictionary of the original integer representatives.
+
+This is a separate issue from injectivity. Injectivity says that
+two supported integer vectors do not share a residue; exact
+centered recovery says that the chosen canonical representative
+is the original supported vector. A support can be injective
+modulo $q$ while containing coordinates outside the centered
+interval, in which case its residue still has a unique supported
+preimage but the centered lift need not equal that preimage.
+A residue-keyed dictionary preserves this information by storing
+the original vector explicitly. If a residue has multiple
+supported preimages, the dictionary must store the full list
+rather than a single representative.
 
 \subsection{Single-Candidate Recovery and Classwise Factorization}
 
@@ -140,6 +169,24 @@ are needed only for the one-candidate direct implementation: when a
 class contains several integer representatives, a single centered
 lift does not identify the entire class, so the implementation must
 retain all original representatives associated with that residue.
+
+The factorization is possible because the target constraint depends
+on a supported pair only through its two image labels $a=K_1v$
+and $b=K_2w$. Once a compatible class pair is fixed, the set of
+integer pairs is the Cartesian product $C_1(a)\times C_2(b)$.
+The mass and squared-mass sums therefore separate into products
+of channel-wise sums, while the number of pairs separates into
+the product of class cardinalities. The maximum also separates
+because the multiplicity product is positive and each channel
+can attain its own class maximum independently.
+
+This partition argument explains why aggregation remains exact
+even when modular collisions occur: collisions change the size
+and contents of individual classes, but do not make the classes
+overlap or leave any supported vector unassigned. By contrast,
+the one-candidate method replaces each class by a single proposed
+representative. That replacement is justified only when the
+representative is guaranteed to be the unique supported vector.
 
 
 For a nonempty compatible set with positive multiplicities,

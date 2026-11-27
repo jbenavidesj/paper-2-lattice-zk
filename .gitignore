@@ -1,0 +1,27 @@
+# LaTeX build products
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.lot
+*.out
+*.synctex.gz
+*.toc
+*.log
+*.xdv
+*.bcf
+*.run.xml
+
+# Paper 2 generated build directory
+Paper2-ADCE/build/
+
+# SageMath and Python caches
+.sage/
+*.sage.py
+__pycache__/
+*.py[cod]
+
+# Local reproduced outputs (canonical CSV remains tracked)
+Paper2-ADCE/experiments/experiment_data_reproduced.csv

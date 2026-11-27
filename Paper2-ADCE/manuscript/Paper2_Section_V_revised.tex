@@ -27,7 +27,30 @@ E_1&=\frac{h_{10}+h_{11}-h_{00}-h_{01}}{2},\\
 E_2&=\frac{h_{01}+h_{11}-h_{00}-h_{10}}{2},\\
 E_{12}&=\frac{h_{00}+h_{11}-h_{10}-h_{01}}{2}.
 \end{align}
-The effects are computed separately for each of the 28 message pairs and then summarized across pairs. Table~\ref{tab:factorial} reports the descriptive distribution, 95\% one-sample $t$ confidence intervals, and Holm-adjusted $p$-values~\cite{holm1979} for the three tests against zero.
+The effects are computed separately for each of the 28 message pairs and then summarized across pairs. Table~\\ref{tab:factorial} reports the descriptive distribution, 95\\% one-sample $t$ confidence intervals, and Holm-adjusted $p$-values~\\cite{holm1979} for the three tests against zero.
+
+Each contrast is a within-pair comparison: all four configuration
+values for a given message pair enter the same contrast before
+averaging across the 28 pairs. The resulting one-sample tests
+therefore use 28 pair-level contrast values (27 degrees of
+freedom), rather than treating the 112 configuration records as
+independent observations. The reported confidence intervals are
+pointwise 95\\% intervals for the individual mean contrasts;
+they are not simultaneous intervals. Holm adjustment is applied
+to the family of three two-sided tests and controls the family-wise
+error rate for that family.
+
+An independent numerical audit of the canonical CSV gives
+contrast means $0.114389$, $0.105319$, and $-0.007377$ bits
+for $E_1$, $E_2$, and $E_{12}$, respectively. Their sample
+standard deviations are $0.271693$, $0.242166$, and $0.022172$.
+The corresponding unadjusted two-sided $p$-values are
+$0.034417$, $0.029324$, and $0.089627$; after Holm adjustment
+they are $0.087973$, $0.087973$, and $0.089627$. The 95\\%
+pointwise intervals are $[0.009037,0.219740]$,
+$[0.011417,0.199221]$, and $[-0.015975,0.001220]$ bits.
+These recalculations agree with the reported factorial values
+to the displayed precision. Table~\ref{tab:factorial} reports the descriptive distribution, 95\% one-sample $t$ confidence intervals, and Holm-adjusted $p$-values~\cite{holm1979} for the three tests against zero.
 
 The mean effects are positive for both main factors ($E_1=0.114389$ and $E_2=0.105319$ bits), while the mean interaction is small and negative ($E_{12}=-0.007377$ bits). The unadjusted one-sample tests for the two main effects have $p$-values below 0.05, but neither remains below 0.05 after Holm adjustment across the three effect tests (adjusted $p=0.087973$ for each main effect). The interaction is also not significant after adjustment (adjusted $p=0.089627$). Accordingly, the data provide descriptive evidence of positive average main effects in this experiment, but do not support a claim of statistically significant factorial effects at the 5\% family-wise level.
 

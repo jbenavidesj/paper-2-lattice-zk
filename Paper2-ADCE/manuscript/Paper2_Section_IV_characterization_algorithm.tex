@@ -36,8 +36,7 @@ v=K_1^{-1}(\tau-K_2w)\pmod q.
 \]
 After centered lifting, the candidate is checked against the
 integer support of the other histogram and its multiplicity is
-retrieved. Traversing the smaller support while storing the
-larger histogram minimizes auxiliary storage.
+retrieved. Traversing the smaller support reduces the number of matrix-vector solves; storing the larger support in a hash table uses $O(n_{\\max})$ auxiliary storage. This is a time--space tradeoff: storing the smaller support instead would reduce table storage but require traversing the larger support.
 
 \begin{algorithm}[t]
 \caption{Direct compatible-difference enumeration}

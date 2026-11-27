@@ -1,35 +1,34 @@
-# IEEEtran integration preflight — 2026-11-26
+# IEEEtran integration and build preflight — 2026-11-27
 
 ## Scope
-Reviewed the IEEEtran master source, Sections II–VI, and the canonical tables source directly from the repository. This is a static source-level preflight, not a successful PDF build.
+This record supersedes the 2026-11-26 static-only preflight. It reflects the integrated master source and the GitHub Actions build at commit `8e6637675a9cdcc1ba7e530514e7b6aa317a55fc`.
 
-## Verified structure
-- The master includes Sections II, III, IV, V, and VI exactly once and in order.
+## Source integration
+- The master source is `manuscript/Paper2_ADCE_main.tex`.
+- Sections II, III, IV, V, and VI are included once and in order.
 - Section V includes the canonical tables source.
-- All 12 unique labels are defined exactly once.
-- All 7 unique cross-references resolve to labels in the inspected source set.
-- All 12 citation keys used by the manuscript have matching bibliography entries in the master.
-- No missing citation keys, missing cross-reference labels, or duplicate labels were found.
-- The source-level `\begin`/`\end` counts balance in the inspected section files.
-- Section IV now uses the `algpseudocode` command names (`\Require`, `\Ensure`, `\State`, `\If`, `\ForAll`, `\EndIf`, `\EndFor`, `\Return`).
-- The malformed doubled backslash in the Section IV storage-complexity prose was corrected.
+- The author block is present as:
+  `Juan Benavides J.`, `Independent Researcher — Cryptography & Cybersecurity`.
+- Twelve citation keys have matching bibliography entries; no missing or uncited entries were found in the source audit.
+- The approved title and abstract are present in the master source.
+- The author/affiliation TODOs described in the earlier preflight have been resolved.
 
-## Remaining blockers
-- A complete `pdflatex` build and visual PDF inspection have **not** been performed. The source files are in a private GitHub repository and were not staged together in a local TeX build environment during this preflight.
-- Author identity/affiliation and corresponding-author details remain TODO in the master.
-- Final title and abstract approval remain pending.
-- Independently recompute the one-sample p-values and Holm adjustment before treating the inferential table as fully audited.
+## Build evidence
+- GitHub Actions run: `46076378535`.
+- Result: success.
+- Built commit: `8e6637675a9cdcc1ba7e530514e7b6aa317a55fc`.
+- Two `pdflatex` passes completed successfully.
+- The second pass has no unresolved citation or cross-reference warnings and no overfull-box warnings.
+- PDF: 10 pages, Letter, 10pt.
+- The PDF and its extracted text, logs, and metadata were downloaded from the artifact for that exact run and visually inspected. Pages 1 and 8–10 were inspected individually; the full-page contact sheet was also reviewed. No clipping, overlap, or illegible table content was identified.
+- Residual underfull-box warnings are present but do not cause visible layout defects in the inspected PDF.
 
-## Local build procedure
-Clone the private repository using the user's authenticated GitHub session, then run:
+## Statistical verification
+The inferential contrasts and two-sided p-values were independently recomputed from the 112-row canonical CSV using 28 paired contrasts (df = 27). Holm adjustment was independently checked for the three tests. No effect remains significant at the 5% family-wise level. Confidence intervals reported are pointwise, not simultaneous.
 
-```sh
-cd Paper2-ADCE/manuscript
-pdflatex -interaction=nonstopmode -halt-on-error Paper2_ADCE_main.tex
-pdflatex -interaction=nonstopmode -halt-on-error Paper2_ADCE_main.tex
-```
+## Remaining checks
+- Complete repository/package hygiene review (README alignment, stale files, ignore rules, artifact policy, and reproduction instructions).
+- Final editorial pass over abstract, introduction, results discussion, and conclusion to ensure claims remain within the finite experimental evidence.
+- Final journal-specific submission checklist and final PDF build after any subsequent source edits.
 
-Keep all six section/master/table files together. Inspect the resulting `.log` for undefined references, citation warnings, overfull boxes, and float-placement warnings; then inspect the PDF visually. The second pass resolves cross-references.
-
-## Resource note
-No GitHub Actions workflow was run as part of this preflight.
+This preflight is not a declaration that the manuscript is ready for submission.

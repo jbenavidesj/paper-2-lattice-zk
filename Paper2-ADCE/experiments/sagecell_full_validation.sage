@@ -263,3 +263,27 @@ print('BATCH VALIDATION: pairs %s-%s; %s records — PASS' %
 print('Opening counts:', opening_count_table())
 print('First record in batch:', rows[0])
 print('Last record in batch:', rows[-1])
+
+# Export every record in this batch as CSV text.
+# Copy the complete block between the BEGIN/END markers into a .csv file.
+import csv
+from io import StringIO
+
+CSV_FIELDS = [
+    "pair", "message_1", "message_2", "configuration", "parameters",
+    "M", "Q", "S", "mu_max", "H2", "support1", "support2", "validation"
+]
+_csv_buffer = StringIO()
+_csv_writer = csv.writer(_csv_buffer, lineterminator="\\n")
+_csv_writer.writerow(CSV_FIELDS)
+for _row in rows:
+    _csv_writer.writerow([
+        _row["pair"], _row["message_1"], _row["message_2"],
+        _row["configuration"], repr(tuple(_row["parameters"])),
+        _row["M"], _row["Q"], _row["S"], _row["mu_max"],
+        "" if _row["H2"] is None else "%.15g" % _row["H2"],
+        _row["support1"], _row["support2"], _row["validation"]
+    ])
+print("BEGIN_BATCH_CSV")
+print(_csv_buffer.getvalue(), end="")
+print("END_BATCH_CSV")

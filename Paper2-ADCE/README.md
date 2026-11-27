@@ -34,7 +34,7 @@ pdflatex Paper2_ADCE_main.tex
 pdflatex Paper2_ADCE_main.tex
 ```
 
-The master file is an integration draft, not yet a submission-ready source. It contains explicit TODO markers for author/affiliation, final editorial review of title and abstract, verified references, and final IEEE formatting. A LaTeX compilation has not yet been run.
+The master file is an integration draft, not yet a submission-ready source. It contains explicit TODO markers for author/affiliation, final editorial review of title and abstract, and final IEEE formatting. Four method references are now included and cited in the relevant sections: Rényi (order-two entropy), Holm (multiple-testing adjustment), Spearman (rank correlation), and Cormen et al. (hash-table expected-time analysis). A LaTeX compilation has not yet been run.
 
 ## Data fields
 

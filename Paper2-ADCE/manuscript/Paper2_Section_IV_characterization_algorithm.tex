@@ -2,11 +2,15 @@
 \section{Mathematical Characterization and Direct Enumeration}
 \label{sec:direct-enumeration}
 
-This section presents the direct procedure for computing the
-compatible statistics of Section~\ref{sec:compatible-statistics}.
-The supporting injectivity and centered-recovery theorems are
-proved in Section~\ref{sec:validation}; here we state the
-operational condition and derive the matching procedure.
+This section presents a single-candidate direct procedure for
+computing the compatible statistics of
+Section~\ref{sec:compatible-statistics}. The classwise aggregation
+identities themselves do not require injectivity; as established
+in Section~\ref{sec:validation}, they remain exact when modular
+image classes contain multiple integer representatives. The
+injectivity and centered-recovery theorems proved there instead
+justify the implementation below, which tests one centered-lift
+candidate per traversed support vector.
 
 \subsection{Finite-Support Condition}
 

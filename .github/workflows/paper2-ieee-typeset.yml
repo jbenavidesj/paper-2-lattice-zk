@@ -27,8 +27,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             texlive-publishers texlive-latex-extra texlive-fonts-recommended \
-            poppler-utils
-          
+            texlive-science poppler-utils
+
       - name: Compile IEEEtran manuscript
         working-directory: Paper2-ADCE/manuscript
         run: |

@@ -97,6 +97,29 @@ and positivity of the weights gives $Q\leq M^2$. Hence
 0\leq H_2\leq\log_2 S,\qquad
 \mu_{\max}\leq M.
 \]
+The equality cases sharpen the interpretation of the effective
+count. The lower bound \(N_{\mathrm{eff}}=1\) holds exactly when
+there is only one compatible pair, since all supported pair
+weights are positive. The upper bound \(N_{\mathrm{eff}}=S\)
+holds exactly when all compatible-pair weights are equal, which
+is the equality condition in Cauchy--Schwarz. Thus, for fixed
+\(S\), the effective count measures departure from a uniform
+weight distribution rather than the raw number of compatible
+pairs alone.
+
+The maximum weight provides a complementary concentration
+bound. Since \(\omega(v,w)^2\leq
+\mu_{\max}\omega(v,w)\) for every compatible pair, summing gives
+\(Q\leq\mu_{\max}M\), and therefore
+\[
+N_{\mathrm{eff}}=\frac{M^2}{Q}
+\geq\frac{M}{\mu_{\max}}.
+\]
+This inequality links the total compatible mass to the largest
+single contribution. It is useful as an additional consistency
+check and helps distinguish a large total mass spread over many
+pairs from a mass dominated by a single high-multiplicity pair.
+
 These bounds are useful consistency checks for an implementation.
 The statistics describe the weighted compatibility structure
 for a fixed message pair and configuration; they are not, by

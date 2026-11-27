@@ -154,6 +154,48 @@ the normalized weights on the compatible-pair set; it is not
 presented as a new entropy concept or as a cryptographic security
 measure.
 
+\subsection{Problem Scope and Research Questions}
+
+The problem considered here is a fixed-target compatibility join.
+Let \(\mathcal V_1,\mathcal V_2\subset\mathbb Z^d\) be finite
+supports with positive integer multiplicity functions
+\(\nu_1,\nu_2\), let \(K_1,K_2\) be matrices over
+\(\mathbb F_q\), and fix \(\tau\in\mathbb F_q^r\). The compatible
+integer-pair set is
+\[
+\mathcal P_\tau=
+\{(v,w)\in\mathcal V_1\times\mathcal V_2:
+K_1v+K_2w=\tau\pmod q\}.
+\]
+The computational question is whether the weighted statistics of
+\(\mathcal P_\tau\) can be obtained either by grouping each support
+according to its modular image or by enumerating supported
+representatives directly, and which hypotheses make a one-candidate
+inverse-and-lift test exact.
+
+This question has three distinct parts. The first is algebraic:
+image classes partition the compatible-pair set, so classwise
+factorization gives exact aggregation identities without requiring
+injectivity. The second is representational: invertibility of the
+channel maps and a support-width condition ensure that a modular
+candidate identifies one and only one integer representative.
+The third is algorithmic: once this unique representative is
+available, a hash membership test implements the fixed-target join
+without materializing all image-class summaries. Keeping these
+parts separate is essential; the algebraic identities do not depend
+on the stronger hypotheses needed by the direct recovery procedure.
+
+The evaluation is deliberately narrower than a general algorithmic
+benchmark. It fixes the matrices, prime, integration parameter,
+message set, and four configurations specified in Section~II, and
+exhausts all unordered message pairs for that instance. The
+experiment therefore checks exact agreement and describes the
+resulting statistics for this construction. It does not estimate
+average-case behavior over randomly sampled matrices, establish
+asymptotic superiority over alternative joins, or demonstrate
+cryptographic security. These questions require different
+experiments or proofs and are outside the present claim.
+
 The remainder of the paper is organized as follows. Section~II
 introduces the system model and scalar openings. Section~III defines
 the compatible statistics and image-class aggregation. Section~IV

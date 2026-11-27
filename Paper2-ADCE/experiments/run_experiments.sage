@@ -63,3 +63,8 @@ def write_experiment_csv(rows, filename="experiment_data_reproduced.csv"):
             item["parameters"] = ",".join(map(str, row["parameters"]))
             writer.writerow(item)
     return filename
+
+# Execute when this file is invoked by SageMath from the repository root.
+_reproduced_rows = run_canonical_experiments()
+_reproduced_file = write_experiment_csv(_reproduced_rows)
+print("REPRODUCED %s experiment rows -> %s" % (len(_reproduced_rows), _reproduced_file))

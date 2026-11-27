@@ -97,6 +97,29 @@ reported as finite-instance descriptive results; none of the three
 factorial effects remains statistically significant after Holm
 correction at the 5\% family-wise level.
 
+\subsection{Representation Functions, Additive Energy, and Finite-Field Solution Counts}
+
+The compatible-pair count is also related to representation functions
+and additive energy. In additive combinatorics, representation functions
+record the number of ways a target can be expressed using elements from
+two supports, and moments of these functions define additive energies.
+Weighted variants and modular energy estimates have been studied in
+several settings~\\cite{bagshaw2022,zhuang2022}. In addition, exact
+solution-counting results are known for particular classes of linear
+equations over finite fields~\\cite{reis2020}. These works establish
+important precedents for weighted counting and finite-field solution
+enumeration. The present setting differs in that the variables are
+integer difference vectors with bounded supports, the two channels
+are transformed by separate invertible matrices, and the theorem
+connects modular image aggregation to exact centered recovery of the
+integer support. We do not claim that representation functions,
+additive energy, or finite-field solution counting are new.
+
+Related work on sparse convolution also studies injectivity and
+stability under sparsity assumptions~\\cite{walk2017}. Its focus is
+on norm stability for convolution on torsion-free discrete Abelian
+groups, rather than the bounded-support modular lifting equivalence
+proved here.
 \subsection{Relation to Sparse Convolution and Additive Combinatorics}
 
 The compatibility equation is related to convolution and sumset
@@ -136,7 +159,7 @@ the equivalence conditions and documents the computational validation.
 \input{Paper2_Section_V_revised.tex}
 \input{Paper2_Section_VI_revised.tex}
 
-\begin{thebibliography}{8}
+\begin{thebibliography}{12}
 
 \bibitem{renyi1961}
 A. R\'enyi, ``On measures of entropy and information,''
@@ -180,6 +203,25 @@ B. Green, F. Manners, and T. Tao, ``Sumsets and entropy revisited,''
 \emph{Random Structures \& Algorithms}, vol. 66, no. 1, Art. no. e21252,
 2025, doi: 10.1002/rsa.21252.
 
+\bibitem{reis2020}
+L. Reis, ``Counting solutions of special linear equations over finite fields,''
+\emph{Finite Fields and Their Applications}, vol. 68, Art. no. 101759, 2020,
+doi: 10.1016/j.ffa.2020.101759.
+
+\bibitem{zhuang2022}
+J. Zhuang, Q. Cheng, and J. Wen, ``Solution counts and sums of roots of unity,''
+\emph{Journal of Number Theory}, vol. 240, pp. 551--561, 2022,
+doi: 10.1016/j.jnt.2022.02.008.
+
+\bibitem{bagshaw2022}
+C. Bagshaw and I. E. Shparlinski, ``Energy bounds, bilinear forms and their
+applications in function fields,'' \emph{Finite Fields and Their Applications},
+vol. 82, Art. no. 102048, 2022, doi: 10.1016/j.ffa.2022.102048.
+
+\bibitem{walk2017}
+P. Walk, P. Jung, and G. E. Pfander, ``On the stability of sparse convolutions,''
+\emph{Applied and Computational Harmonic Analysis}, vol. 42, no. 1,
+pp. 117--134, 2017, doi: 10.1016/j.acha.2015.08.002.
 \end{thebibliography}
 
 \end{document}

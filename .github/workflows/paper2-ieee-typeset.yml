@@ -1,0 +1,62 @@
+name: Paper 2 IEEEtran typesetting
+
+on:
+  push:
+    branches: ["paper2-12page-review-2026-11-26"]
+    paths:
+      - ".github/workflows/paper2-ieee-typeset.yml"
+      - "Paper2-ADCE/manuscript/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ieee-typeset:
+    name: Compile Paper 2 IEEEtran manuscript
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out review branch
+        uses: actions/checkout@v4
+        with:
+          ref: paper2-12page-review-2026-11-26
+
+      - name: Install TeX Live and PDF utilities
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            texlive-publishers texlive-latex-extra texlive-fonts-recommended \
+            poppler-utils
+          
+      - name: Compile IEEEtran manuscript
+        working-directory: Paper2-ADCE/manuscript
+        run: |
+          set -euo pipefail
+          mkdir -p ../build
+          pdflatex -interaction=nonstopmode -halt-on-error \
+            -output-directory=../build Paper2_ADCE_main.tex \
+            | tee ../build/pdflatex-pass1.log
+          pdflatex -interaction=nonstopmode -halt-on-error \
+            -output-directory=../build Paper2_ADCE_main.tex \
+            | tee ../build/pdflatex-pass2.log
+          test -s ../build/Paper2_ADCE_main.pdf
+          pdfinfo ../build/Paper2_ADCE_main.pdf | tee ../build/pdfinfo.txt
+          pages=$(pdfinfo ../build/Paper2_ADCE_main.pdf | awk '/^Pages:/ {print $2}')
+          echo "Compiled page count: $pages"
+          pdftotext -layout ../build/Paper2_ADCE_main.pdf ../build/Paper2_ADCE_main.txt
+          test -s ../build/Paper2_ADCE_main.txt
+
+      - name: Upload PDF, extracted text, and build logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: paper2-ieee-typeset-${{ github.sha }}
+          path: |
+            Paper2-ADCE/build/Paper2_ADCE_main.pdf
+            Paper2-ADCE/build/Paper2_ADCE_main.txt
+            Paper2-ADCE/build/pdflatex-pass1.log
+            Paper2-ADCE/build/pdflatex-pass2.log
+            Paper2-ADCE/build/pdfinfo.txt
+          if-no-files-found: warn
+          retention-days: 30

@@ -27,6 +27,10 @@ The canonical data were cross-checked using direct compatibility enumeration and
 
 A preliminary literature review and novelty-positioning note is maintained at `validation/related_literature_review_2026-11-26.md`. It covers sparse convolution, additive combinatorics, entropy, and the scope of the current contribution. This review is preliminary and is not a claim of exhaustive prior-art coverage.
 
+## Expanded finite-field and additive-energy review
+
+The literature review now includes Lucas Reis on structured linear-equation solution counts over finite fields; Zhuang, Cheng, and Wen on representation counts for linear equations over prime finite fields; Bagshaw and Shparlinski on energy bounds and bilinear forms; and Walk, Jung, and Pfander on sparse-convolution stability. See `validation/related_literature_review_2026-11-26.md`. The closest conceptual comparison is to finite-field representation counts, but the present paper's distinction is bounded integer difference supports plus exact centered-lift recovery and equivalence of two weighted-statistic computations.
+
 ## LaTeX integration
 
 The integrated IEEEtran master draft is `manuscript/Paper2_ADCE_main.tex`. It inputs Sections II–VI in order; Section V inputs `Paper2_canonical_tables.tex`. Keep all these files in the same manuscript directory.

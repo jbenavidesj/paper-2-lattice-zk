@@ -21,13 +21,13 @@ Table~\ref{tab:descriptive} reports the mean, median, sample standard deviation,
 The dispersion also differs across configurations. STAR has the smallest sample standard deviation of $H_2$ (0.386353 bits), whereas CONVENTIONAL has the largest (0.593685 bits). HYBRID\_A and HYBRID\_B have standard deviations of 0.417215 and 0.558865 bits, respectively. The ranges in Table~\ref{tab:descriptive} show that configuration performance varies across message pairs, which motivates the paired analyses below rather than relying only on aggregate means.
 
 \subsection{Factorial Effects}
-We analyze the two design factors and their interaction using the pair-specific factorial contrasts defined in Section~IV. Let $h_{00}$, $h_{11}$, $h_{10}$, and $h_{01}$ denote the $H_2$ values for CONVENTIONAL, STAR, HYBRID\_A, and HYBRID\_B, respectively. The pair-specific effects use the standard $2^2$ factorial contrasts. With $h_{00}$, $h_{11}$, $h_{10}$, and $h_{01}$ denoting the configuration values as above, we define
+We analyze the two design factors and their interaction using the pair-specific factorial contrasts defined below. Let $h_{00}$, $h_{11}$, $h_{10}$, and $h_{01}$ denote the $H_2$ values for CONVENTIONAL, STAR, HYBRID\_A, and HYBRID\_B, respectively. The pair-specific effects use the standard $2^2$ factorial contrasts. With $h_{00}$, $h_{11}$, $h_{10}$, and $h_{01}$ denoting the configuration values as above, we define
 \begin{align}
 E_1&=\frac{h_{10}+h_{11}-h_{00}-h_{01}}{2},\\
 E_2&=\frac{h_{01}+h_{11}-h_{00}-h_{10}}{2},\\
 E_{12}&=\frac{h_{00}+h_{11}-h_{10}-h_{01}}{2}.
 \end{align}
-The effects are computed separately for each of the 28 message pairs and then summarized across pairs. Table~\\ref{tab:factorial} reports the descriptive distribution, 95\% one-sample $t$ confidence intervals, and Holm-adjusted $p$-values for the three tests against zero.
+The effects are computed separately for each of the 28 message pairs and then summarized across pairs. Table~\ref{tab:factorial} reports the descriptive distribution, 95\% one-sample $t$ confidence intervals, and Holm-adjusted $p$-values for the three tests against zero.
 
 The mean effects are positive for both main factors ($E_1=0.114389$ and $E_2=0.105319$ bits), while the mean interaction is small and negative ($E_{12}=-0.007377$ bits). The unadjusted one-sample tests for the two main effects have $p$-values below 0.05, but neither remains below 0.05 after Holm adjustment across the three effect tests (adjusted $p=0.087973$ for each main effect). The interaction is also not significant after adjustment (adjusted $p=0.089627$). Accordingly, the data provide descriptive evidence of positive average main effects in this experiment, but do not support a claim of statistically significant factorial effects at the 5\% family-wise level.
 

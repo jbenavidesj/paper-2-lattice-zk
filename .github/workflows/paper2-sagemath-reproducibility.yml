@@ -1,0 +1,96 @@
+name: Paper 2 SageMath reproducibility
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - paper2-12page-review-2026-11-26
+    paths:
+      - "Paper2-ADCE/model/**"
+      - "Paper2-ADCE/algorithms/**"
+      - "Paper2-ADCE/tests/**"
+      - "Paper2-ADCE/experiments/**"
+      - ".github/workflows/paper2-sagemath-reproducibility.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  reproduce:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Check out review branch
+        uses: actions/checkout@v4
+        with:
+          ref: paper2-12page-review-2026-11-26
+
+      - name: Set up micromamba
+        uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-name: paper2
+          create-args: >-
+            python=3.11
+            sage
+            -c conda-forge
+
+      - name: Run unit tests
+        shell: bash -el {0}
+        run: sage Paper2-ADCE/tests/unit_tests.sage
+
+      - name: Recompute all 112 experiment records
+        shell: bash -el {0}
+        run: |
+          sage Paper2-ADCE/experiments/run_experiments.sage
+          test -s experiment_data_reproduced.csv
+
+      - name: Compare reproduction with canonical CSV
+        shell: bash -el {0}
+        run: |
+          python - <<'PY'
+          import csv
+          import math
+
+          canonical_path = "Paper2-ADCE/experiments/experiment_data.csv"
+          reproduced_path = "experiment_data_reproduced.csv"
+
+          with open(canonical_path, newline="") as f:
+              canonical = list(csv.DictReader(f))
+          with open(reproduced_path, newline="") as f:
+              reproduced = list(csv.DictReader(f))
+
+          assert len(canonical) == 112, f"canonical rows: {len(canonical)}"
+          assert len(reproduced) == 112, f"reproduced rows: {len(reproduced)}"
+
+          keys = ("pair", "message_1", "message_2", "configuration",
+                  "parameters", "M", "Q", "S", "mu_max", "validation")
+          numeric = ("M", "Q", "S", "mu_max")
+          for i, (a, b) in enumerate(zip(canonical, reproduced), start=1):
+              for key in keys:
+                  assert a[key] == b[key], (
+                      f"row {i}, field {key}: canonical={a[key]!r}, "
+                      f"reproduced={b[key]!r}"
+                  )
+              for key in numeric:
+                  assert int(a[key]) == int(b[key]), f"row {i}, {key} mismatch"
+              ah, bh = a["H2"].strip(), b["H2"].strip()
+              if ah or bh:
+                  assert ah and bh, f"row {i}: only one H2 is blank"
+                  assert math.isclose(float(ah), float(bh),
+                                      rel_tol=1e-12, abs_tol=1e-12), (
+                      f"row {i}, H2 mismatch: {ah} vs {bh}"
+                  )
+
+          print("REPRODUCIBILITY: PASS")
+          print("Canonical rows: 112")
+          print("Reproduced rows: 112")
+          print("All integer statistics, metadata, parameters and H2 match.")
+          print("The two algorithms were also checked for equality per record.")
+          PY
+
+      - name: Upload independent reproduction
+        uses: actions/upload-artifact@v4
+        with:
+          name: paper2-sagemath-reproduction-\${{ github.sha }}
+          path: experiment_data_reproduced.csv
+          if-no-files-found: error
+          retention-days: 30

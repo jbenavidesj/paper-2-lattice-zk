@@ -1,0 +1,37 @@
+\\section{Conclusion}
+\\label{sec:conclusion}
+
+This paper has examined weighted compatibility statistics for two
+finite integer supports coupled by a modular linear constraint.
+The image-class formulation gives exact aggregation identities for
+the total mass, squared-weight mass, support-pair count, and maximum
+compatible weight, including when distinct integer representatives
+share a modular image. For the single-candidate direct procedure,
+invertibility of the channel matrices together with the sufficient
+width condition $4R<q$ guarantees injectivity on the bounded
+supports and exact recovery by centered lifting. Under these
+hypotheses, hash-based direct enumeration and image-class
+aggregation return identical statistics. The direct method offers
+an explicit fixed-target matching formulation; its expected
+operation count does not establish an asymptotic advantage over
+image aggregation.
+
+The finite evaluation covered all 28 unordered message pairs and
+four configurations for the fixed instance $q=17$, $R=2$, producing
+112 configuration--pair records. The two implementations agreed
+on every reported record. STAR had the largest observed mean
+collision entropy, but the factorial main effects did not remain
+significant after Holm correction, and the omnibus rank comparison
+did not reject equal configuration rank distributions. These
+results characterize this construction only. They do not establish
+configuration superiority beyond the tested instance, empirical
+runtime or memory improvements, independent replication, or
+cryptographic security.
+
+Further evaluation should therefore address distinct questions:
+whether the observed patterns persist across independently chosen
+matrices, larger message spaces, primes, and support bounds; how the
+methods compare under controlled runtime and memory measurements;
+and whether the implementation can be independently reproduced.
+Such studies would extend the present finite-instance evidence
+without changing the mathematical scope of the equivalence results.

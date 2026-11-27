@@ -21,7 +21,7 @@ Table~\ref{tab:descriptive} reports the mean, median, sample standard deviation,
 The dispersion also differs across configurations. STAR has the smallest sample standard deviation of $H_2$ (0.386353 bits), whereas CONVENTIONAL has the largest (0.593685 bits). HYBRID\_A and HYBRID\_B have standard deviations of 0.417215 and 0.558865 bits, respectively. The ranges in Table~\ref{tab:descriptive} show that configuration performance varies across message pairs, which motivates the paired analyses below rather than relying only on aggregate means.
 
 \subsection{Factorial Effects}
-We analyze the two design factors and their interaction using the pair-specific factorial contrasts defined below. Let $h_{00}$, $h_{11}$, $h_{10}$, and $h_{01}$ denote the $H_2$ values for CONVENTIONAL, STAR, HYBRID\_A, and HYBRID\_B, respectively. The pair-specific effects use the standard $2^2$ factorial contrasts. With $h_{00}$, $h_{11}$, $h_{10}$, and $h_{01}$ denoting the configuration values as above, we define
+We analyze the two design factors and their interaction using the pair-specific factorial contrasts defined below. Let $h_{00}$, $h_{11}$, $h_{10}$, and $h_{01}$ denote the $H_2$ values for CONVENTIONAL, STAR, HYBRID\_A, and HYBRID\_B, respectively. The pair-specific effects use the standard $2^2$ factorial contrasts. We define
 \begin{align}
 E_1&=\frac{h_{10}+h_{11}-h_{00}-h_{01}}{2},\\
 E_2&=\frac{h_{01}+h_{11}-h_{00}-h_{10}}{2},\\
@@ -42,7 +42,7 @@ that block. The Friedman test gives \(\chi^2=3.31818\) with
 \(p=0.34512\); the corresponding Kendall coefficient of
 concordance is \(W=0.03950\). Thus, this omnibus analysis does
 not reject the null hypothesis of equal configuration rank
- distributions at conventional significance levels. The small
+distributions at conventional significance levels. The small
 concordance coefficient also indicates that the configuration
 ranking differences are weak relative to the maximum possible
 agreement in this finite design. This result is consistent with

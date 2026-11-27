@@ -97,6 +97,29 @@ reported as finite-instance descriptive results; none of the three
 factorial effects remains statistically significant after Holm
 correction at the 5\% family-wise level.
 
+\subsection{Relation to Sparse Convolution and Additive Combinatorics}
+
+The compatibility equation is related to convolution and sumset
+problems, where one studies representations of a target as a sum of
+elements drawn from two finite supports. A substantial literature
+develops output-sensitive algorithms for sparse nonnegative and
+general convolution; representative results include deterministic
+and randomized near-linear-time algorithms and later improvements
+based on the large sieve~\cite{bringmann2022,jin2024}. Those works
+address broader convolution-computation problems, whereas the
+present paper studies a fixed-target weighted compatibility join
+with channel-specific invertible linear maps and an exact
+finite-support recovery condition. We therefore do not claim a new
+general sparse-convolution algorithm.
+
+The use of entropy to study additive structure also has established
+precedents. Ruzsa developed explicit connections between sumset
+cardinality inequalities and entropy inequalities~\cite{ruzsa2009}.
+Here, the order-two entropy is used as a descriptive statistic of
+the normalized weights on the compatible-pair set; it is not
+presented as a new entropy concept or as a cryptographic security
+measure.
+
 The remainder of the paper is organized as follows. Section~II
 introduces the system model and scalar openings. Section~III defines
 the compatible statistics and image-class aggregation. Section~IV
@@ -110,7 +133,7 @@ the equivalence conditions and documents the computational validation.
 \input{Paper2_Section_V_revised.tex}
 \input{Paper2_Section_VI_revised.tex}
 
-\begin{thebibliography}{4}
+\begin{thebibliography}{7}
 
 \bibitem{renyi1961}
 A. R\'enyi, ``On measures of entropy and information,''
@@ -131,6 +154,23 @@ pp. 72--101, 1904.
 T. H. Cormen, C. E. Leiserson, R. L. Rivest, and C. Stein,
 \emph{Introduction to Algorithms}, 4th ed. Cambridge, MA, USA:
 The MIT Press, 2022.
+
+\bibitem{ruzsa2009}
+I. Z. Ruzsa, ``Sumsets and entropy,''
+\emph{Random Structures \& Algorithms}, vol. 34, no. 1,
+pp. 1--10, 2009, doi: 10.1002/rsa.20248.
+
+\bibitem{bringmann2022}
+K. Bringmann, N. Fischer, and V. Nakos,
+``Deterministic and Las Vegas algorithms for sparse nonnegative convolution,''
+in \emph{Proc. 2022 ACM-SIAM Symp. Discrete Algorithms (SODA)},
+2022, pp. 3069--3090, doi: 10.1137/1.9781611977073.119.
+
+\bibitem{jin2024}
+C. Jin and Y. Xu,
+``Shaving logs via large sieve inequality: Faster algorithms for sparse convolution and more,''
+in \emph{Proc. 56th ACM Symp. Theory of Computing (STOC)},
+2024, pp. 1573--1584, doi: 10.1145/3618260.3649605.
 
 \end{thebibliography}
 

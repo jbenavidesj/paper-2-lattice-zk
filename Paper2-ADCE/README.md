@@ -31,6 +31,10 @@ A preliminary literature review and novelty-positioning note is maintained at `v
 
 The literature review now includes Lucas Reis on structured linear-equation solution counts over finite fields; Zhuang, Cheng, and Wen on representation counts for linear equations over prime finite fields; Bagshaw and Shparlinski on energy bounds and bilinear forms; and Walk, Jung, and Pfander on sparse-convolution stability. See `validation/related_literature_review_2026-11-26.md`. The closest conceptual comparison is to finite-field representation counts, but the present paper's distinction is bounded integer difference supports plus exact centered-lift recovery and equivalence of two weighted-statistic computations.
 
+## Experimental data and statistical audit
+
+The independent arithmetic audit is recorded in `validation/experiment_data_audit_2026-11-26.md`. It recomputes H2, the Cauchy–Schwarz bounds, descriptive statistics, factorial effects and confidence intervals, tie-aware rankings, pairwise comparisons, and Spearman correlations from all 112 canonical rows. It confirms the manuscript tables to displayed precision. The p-values and Holm adjustment were not independently recomputed in this audit and remain qualified as inherited from the prior analysis.
+
 ## Mathematical and implementation audit
 
 The source-level audit is recorded in `validation/mathematical_implementation_audit_2026-11-26.md`. It checks the opening-difference construction, the four image-class aggregation identities, the direct enumeration conditions, entropy conventions, parameter assignment, and the scope of the 112-record reconciliation. It also corrects the direct algorithm's time-space tradeoff wording in Sections IV and VI. The audit did not rerun all 112 experiments.

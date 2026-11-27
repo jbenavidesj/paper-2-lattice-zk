@@ -274,7 +274,7 @@ CSV_FIELDS = [
     "M", "Q", "S", "mu_max", "H2", "support1", "support2", "validation"
 ]
 _csv_buffer = StringIO()
-_csv_writer = csv.writer(_csv_buffer, lineterminator="\\n")
+_csv_writer = csv.writer(_csv_buffer, lineterminator="\n")
 _csv_writer.writerow(CSV_FIELDS)
 for _row in rows:
     _csv_writer.writerow([

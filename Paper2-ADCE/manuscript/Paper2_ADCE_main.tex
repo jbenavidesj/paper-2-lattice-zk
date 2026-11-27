@@ -1,0 +1,117 @@
+% Main IEEEtran manuscript for Paper 2.
+% Compile from this directory with:
+%   pdflatex Paper2_ADCE_main.tex
+%   pdflatex Paper2_ADCE_main.tex
+%
+% Editorial items marked TODO must be completed before submission:
+% author/affiliation, final title and abstract review, bibliography,
+% and final IEEE formatting check.
+
+\documentclass[journal]{IEEEtran}
+
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{cite}
+\usepackage{url}
+
+\title{Direct Enumeration of Compatible Modular Differences under Finite-Support Conditions}
+
+% TODO: Replace the anonymous author block with the approved author name,
+% affiliation, and corresponding-author information before submission.
+\author{Author Name%
+\thanks{TODO: Add institutional or independent-research affiliation and
+corresponding-author contact information.}}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+This paper studies weighted compatibility statistics for pairs of
+integer difference vectors subject to a modular linear constraint.
+It defines a direct enumeration procedure that solves the compatibility
+equation for one channel and uses centered representatives to test
+membership in the other channel's finite support. We prove sufficient
+conditions under which modular image aggregation and direct enumeration
+are equivalent: invertibility of the channel matrices, together with
+the support bound $4R<q$, guarantees injectivity and exact centered
+recovery for supports contained in $[-2R,2R]^d$. The direct procedure
+avoids constructing intermediate image-class summaries and has
+expected matching time $O(n_{\max}+d^2n_{\min})$ with
+$O(n_{\max})$ auxiliary storage. A finite experiment with
+$q=17$, $R=2$, eight three-bit messages, 28 unordered message pairs,
+and four configurations yields 112 evaluations. The two computational
+methods agree on all reported records. The experimental comparisons
+are descriptive; factorial effects are not statistically significant
+after Holm correction at the 5\% family-wise level. These results
+concern the specified finite instance and do not constitute a
+cryptographic security proof or a universal performance claim.
+\end{abstract}
+
+\begin{IEEEkeywords}
+modular arithmetic, finite supports, compatible differences,
+collision entropy, direct enumeration, image aggregation.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\label{sec:introduction}
+
+Modular compatibility problems arise when two finite collections of
+integer difference vectors must satisfy a linear relation over a
+finite field. A direct evaluation may enumerate candidate pairs, while
+an alternative groups vectors by their modular images and aggregates
+the corresponding multiplicities. The latter can reduce repeated
+matching work, but it introduces intermediate image-class summaries
+and requires care when distinct integer vectors can share a modular
+image.
+
+This paper formulates weighted statistics for such compatible pairs
+and studies when the two computational formulations agree exactly.
+The central finite-support condition is simple: when the channel
+matrices are invertible over $\mathbb F_q$ and each difference support
+lies in $[-2R,2R]^d$, the inequality $4R<q$ guarantees injectivity
+of reduction modulo $q$ on that support and exact recovery by centered
+lifting. Under these conditions, modular image aggregation and direct
+compatibility enumeration count the same supported pairs with the
+same multiplicities.
+
+The direct procedure solves the compatibility equation for one
+channel, centered-lifts the modular candidate, and checks membership
+in the other channel's integer support. It stores the larger support
+in a hash table and traverses the smaller support. Its purpose is not
+to claim an asymptotic improvement over image aggregation; rather, it
+provides an explicit matching formulation that avoids constructing
+intermediate image-class summaries.
+
+The paper makes three contributions. First, it defines weighted
+compatibility statistics, including total mass, squared-weight mass,
+support-pair count, maximum compatible weight, and collision entropy.
+Second, it establishes sufficient injectivity and centered-recovery
+conditions and proves equivalence of the two computations under those
+conditions. Third, it evaluates the methods on a fixed instance with
+$q=17$, $R=2$, eight three-bit messages, all 28 unordered message
+pairs, and four ordered configurations. The 112 records agree across
+the two implementations. The observed configuration differences are
+reported as finite-instance descriptive results; none of the three
+factorial effects remains statistically significant after Holm
+correction at the 5\% family-wise level.
+
+The remainder of the paper is organized as follows. Section~II
+introduces the system model and scalar openings. Section~III defines
+the compatible statistics and image-class aggregation. Section~IV
+presents the direct enumeration algorithm and its complexity.
+Section~V reports the experimental evaluation. Section~VI proves
+the equivalence conditions and documents the computational validation.
+
+\input{Paper2_Section_II_system_model.tex}
+\input{Paper2_Section_III_compatible_statistics.tex}
+\input{Paper2_Section_IV_characterization_algorithm.tex}
+\input{Paper2_Section_V_revised.tex}
+\input{Paper2_Section_VI_revised.tex}
+
+% TODO: Add verified bibliographic entries and citations before submission.
+\begin{thebibliography}{1}
+\end{thebibliography}
+
+\end{document}

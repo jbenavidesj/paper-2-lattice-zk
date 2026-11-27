@@ -57,6 +57,31 @@ Across the 28-pair experiment, STAR attains the highest mean $H_2$ and the best 
 
 These findings are restricted to the stated matrices, message set, prime $q=17$, and integration regime $R=2$. They should not be interpreted as a security proof, as a result for other primes or integration regimes, or as evidence of universal superiority of one configuration. The mathematical conditions and algorithmic validation are addressed separately in Section~VI.
 
+\subsection{Limitations of the Evaluation}
+The experiment is an exhaustive evaluation of the specified finite
+message-pair design, not a random sample from a larger population of
+messages, matrices, or parameter regimes. Its inferential summaries
+therefore describe variation across the 28 paired message comparisons
+within this fixed construction. They do not establish how the
+configuration ordering behaves under independently sampled matrices,
+larger message spaces, other primes, or different integration
+parameters. The lack of Holm-adjusted significance should likewise be
+read as a limitation on the strength of the present evidence, rather
+than as proof that the configurations are equivalent.
+
+The computational cross-check establishes agreement between two
+implementations on all 112 canonical records. It does not constitute
+independent replication by a separate research group. In addition,
+the present evaluation reports compatible-pair statistics rather than
+wall-clock benchmarks, memory measurements, or hardware-normalized
+runtime comparisons. Consequently, the complexity discussion in
+Section~IV is an operation-count analysis under an expected-time
+hash-table assumption; no empirical speedup is claimed. These
+distinctions delimit what can be concluded from the current data and
+identify broader parameter sweeps, independent replication, and
+controlled runtime measurements as separate future evaluations.
+
+
 % The four canonical tables are maintained in a separate source file.
 % Ensure that Paper2_canonical_tables.tex is present beside this file.
 \input{Paper2_canonical_tables.tex}

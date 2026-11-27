@@ -77,6 +77,34 @@ $\mu_{\max}\gets0$
 \end{algorithmic}
 \end{algorithm}
 
+\subsection{Correctness of the Matching Loop}
+
+The loop maintains the following invariant: after processing any
+prefix of the traversed support, the accumulators contain exactly
+the contributions of compatible pairs whose traversed coordinate
+lies in that prefix. Initially the prefix is empty and all four
+accumulators are zero, so the invariant holds.
+
+For each traversed vector, invertibility of the matrix in the
+indexed channel gives exactly one modular solution to the
+compatibility equation. Under the finite-support condition,
+Theorem~2 recovers its unique supported integer representative
+whenever that representative exists. The hash-table membership
+test therefore accepts precisely when the current traversed vector
+belongs to a compatible pair. It cannot accept an unsupported
+representative, and it cannot miss a supported compatible pair.
+
+Moreover, each pair in \(\mathcal P(\tau)\) has exactly one
+coordinate in the traversed support. Since that coordinate is
+visited once and its opposite coordinate is uniquely determined
+by the modular equation, every compatible pair is accumulated
+exactly once. The updates add its weight to \(M\), its squared
+weight to \(Q\), one to \(S\), and compare its weight with
+\(\mu_{\max}\). Thus the invariant is preserved by each iteration.
+At termination the traversed prefix is the full support, so the
+accumulators equal the four direct statistics. This establishes
+the correctness of the matching loop under the stated hypotheses.
+
 The support-membership test is exact because the centered
 representative equals the original integer vector under the
 stated finite-support condition. If the condition does not hold,

@@ -99,21 +99,29 @@ correction at the 5\% family-wise level.
 
 \subsection{Representation Functions, Additive Energy, and Finite-Field Solution Counts}
 
-The compatible-pair count is also related to representation functions
-and additive energy. In additive combinatorics, representation functions
-record the number of ways a target can be expressed using elements from
-two supports, and moments of these functions define additive energies.
-Weighted variants and modular energy estimates have been studied in
-several settings~\cite{bagshaw2022,zhuang2022}. In addition, exact
-solution-counting results are known for particular classes of linear
-equations over finite fields~\cite{reis2020}. These works establish
-important precedents for weighted counting and finite-field solution
-enumeration. The present setting differs in that the variables are
-integer difference vectors with bounded supports, the two channels
-are transformed by separate invertible matrices, and the theorem
-connects modular image aggregation to exact centered recovery of the
-integer support. We do not claim that representation functions,
-additive energy, or finite-field solution counting are new.
+The compatible-pair count is a weighted representation function for
+the fixed target $\\tau$. In particular, Zhuang, Cheng, and Wen study
+counts of representations in prime finite fields and, more generally,
+solution counts for linear equations over subsets of finite fields
+~\\cite{zhuang2022}. Their framework is a close antecedent for the
+unweighted finite-field solution-counting aspect of our statistic
+$S$. Reis gives exact counts for a different structured class of
+linearized-polynomial equations over finite-field extensions
+~\\cite{reis2020}. Bagshaw and Shparlinski study energy bounds and
+bilinear forms in function fields~\\cite{bagshaw2022}.
+
+The present paper does not claim that representation functions,
+finite-field solution counting, or additive energy are new. Its
+formulation instead starts from two separately weighted integer
+difference histograms, applies distinct invertible channel matrices,
+and imposes a fixed modular target. The finite-support hypothesis
+allows a centered lift to recover the original integer difference
+vectors, so that a direct hash-based enumeration can be compared
+exactly with image-class aggregation. The equivalence statement is
+a bijective consequence of injectivity and exact recovery; the
+paper's contribution must therefore be assessed as this specific
+weighted bounded-integer formulation and its explicit conditions,
+not as a new general counting principle.
 
 Related work on sparse convolution also studies injectivity and
 stability under sparsity assumptions~\cite{walk2017}. Its focus is

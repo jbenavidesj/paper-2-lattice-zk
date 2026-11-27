@@ -31,6 +31,10 @@ A preliminary literature review and novelty-positioning note is maintained at `v
 
 The literature review now includes Lucas Reis on structured linear-equation solution counts over finite fields; Zhuang, Cheng, and Wen on representation counts for linear equations over prime finite fields; Bagshaw and Shparlinski on energy bounds and bilinear forms; and Walk, Jung, and Pfander on sparse-convolution stability. See `validation/related_literature_review_2026-11-26.md`. The closest conceptual comparison is to finite-field representation counts, but the present paper's distinction is bounded integer difference supports plus exact centered-lift recovery and equivalence of two weighted-statistic computations.
 
+## Mathematical and implementation audit
+
+The source-level audit is recorded in `validation/mathematical_implementation_audit_2026-11-26.md`. It checks the opening-difference construction, the four image-class aggregation identities, the direct enumeration conditions, entropy conventions, parameter assignment, and the scope of the 112-record reconciliation. It also corrects the direct algorithm's time-space tradeoff wording in Sections IV and VI. The audit did not rerun all 112 experiments.
+
 ## LaTeX integration
 
 The integrated IEEEtran master draft is `manuscript/Paper2_ADCE_main.tex`. It inputs Sections II–VI in order; Section V inputs `Paper2_canonical_tables.tex`. Keep all these files in the same manuscript directory.
@@ -42,7 +46,7 @@ pdflatex Paper2_ADCE_main.tex
 pdflatex Paper2_ADCE_main.tex
 ```
 
-The master file is an integration draft, not yet a submission-ready source. It contains explicit TODO markers for author/affiliation, final editorial review of title and abstract, and final IEEE formatting. Four method references are now included and cited in the relevant sections: Rényi (order-two entropy), Holm (multiple-testing adjustment), Spearman (rank correlation), and Cormen et al. (hash-table expected-time analysis). A LaTeX compilation has not yet been run.
+The master file is an integration draft, not yet a submission-ready source. It contains explicit TODO markers for author/affiliation, final editorial review of title and abstract, and final IEEE formatting. Twelve bibliographic entries are now included in the master file, covering Rényi entropy, Holm adjustment, Spearman rank correlation, hash-table analysis, sparse convolution, additive combinatorics, and finite-field solution-counting antecedents. A LaTeX compilation has not yet been run.
 
 ## Data fields
 

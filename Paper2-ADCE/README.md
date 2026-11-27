@@ -11,15 +11,17 @@ This directory contains the canonical experimental materials for Paper 2.
 - Configurations: STAR, CONVENTIONAL, HYBRID_A, HYBRID_B
 - Configuration–pair records: 112
 
-The canonical data were cross-checked using direct compatibility enumeration and image aggregation. Both procedures agreed on M, Q, S, mu_max, and H2 for all 112 configuration–pair records. Earlier exploratory data are excluded from this canonical dataset.
+The canonical data were cross-checked using direct compatibility enumeration and image aggregation. Both procedures agreed on M, Q, S, mu_max, and H2 for all 112 configuration–pair records. The seven SageMathCell batch exports (four pairs per batch) were then reconciled row by row against the canonical CSV: 112/112 records matched, with zero discrepancies. Earlier exploratory data are excluded from this canonical dataset.
 
 ## Contents
 
 - `manuscript/Paper2_Section_V_revised.tex`: experimental evaluation.
 - `manuscript/Paper2_Section_VI_revised.tex`: mathematical and computational validation.
 - `manuscript/Paper2_canonical_tables.tex`: four LaTeX tables referenced by Section V.
-- `experiments/experiment_data.csv`: canonical 112-record dataset. The message vectors are stored as three-character binary strings (for example, `010`).
+- `experiments/experiment_data.csv`: canonical 112-record dataset. The message vectors are stored as three-character binary strings (for example, `010`). This file remains the authoritative source for the reported experimental metrics.
+- `validation/experiment_support_counts_2026-11-26.csv`: supplemental 112-record ledger of `support1` and `support2`. For pairs 1–14, support counts were recovered from the corresponding SageMathCell batch exports; for pairs 15–28, they were taken from the canonical CSV and matched against the batch exports. This supplement does not replace or modify the canonical dataset.
 - `experiments/sagecell_full_validation.sage`: self-contained validation script for SageMathCell; it embeds the frozen model and both algorithms, so no separate files are required in the worksheet.
+- `validation/full_batch_export_reconciliation_2026-11-26.md`: row-by-row reconciliation report for all seven batch exports.
 
 ## LaTeX integration
 
@@ -39,7 +41,7 @@ The main manuscript must provide the IEEEtran document class and any packages re
 
 ## Data fields
 
-The CSV contains:
+The canonical CSV contains:
 
 - `pair`: index of the unordered message pair (1–28).
 - `message_1`, `message_2`: three-bit message vectors.
@@ -50,7 +52,7 @@ The CSV contains:
 - `S`: number of compatible pairs.
 - `mu_max`: maximum compatible weight.
 - `H2`: collision entropy, computed as log2(M^2/Q).
-- `support1`, `support2`: support sizes when supplied in the source record; blank entries are intentionally left blank.
+- `support1`, `support2`: support sizes where recorded in the canonical source; blank entries are intentionally left blank. The supplemental support-count ledger provides support sizes for all 112 records.
 - `validation`: cross-method validation label.
 
 The experiments are finite-instance evaluations. They are not, by themselves, a cryptographic security proof or a universal performance claim.
@@ -59,16 +61,12 @@ The experiments are finite-instance evaluations. They are not, by themselves, a 
 
 The repository is private during development, so SageMathCell cannot fetch its files anonymously from GitHub. Open `experiments/sagecell_full_validation.sage`, copy the complete source into one SageMathCell worksheet, and evaluate it. The script is self-contained and does not call GitHub or require Actions.
 
-The expected final confirmation is:
-
-```text
-VALIDATION: 112 records; 28 pairs; 4 configurations — PASS
-```
-
-The script also prints the opening-count vector and two endpoint records as quick diagnostics. This execution has not been claimed as completed until its output is returned and checked.
+The full computation was completed in seven batches of four message pairs (16 evaluations per batch). Each batch returned a PASS result, and the seven exported datasets were reconciled against the canonical CSV with 112/112 records matching and zero discrepancies. The reconciliation report records the fields compared and the support-count provenance.
 
 For a local SageMath installation, load the modular files in dependency order using the `load(...)` commands in `experiments/run_experiments.sage`, then call `run_canonical_experiments()`. To write a newly computed CSV, call `write_experiment_csv(rows)`.
 
-## Validation record
+## Validation record and scope
 
-The seven-batch execution summary and canonical CSV structural audit are documented in `validation/batch_validation_report_2026-11-26.md`. The report distinguishes the successful batch PASS outputs and structural CSV checks from the still-pending independent row-by-row comparison of all 112 batch outputs.
+The report `validation/full_batch_export_reconciliation_2026-11-26.md` documents the seven completed batches and the row-by-row comparison against the canonical CSV. All 112 records carry the `DIRECT_IMAGE_MATCH` validation label. Integer fields were compared exactly; H2 values matched to the precision represented in the CSV. Support counts for pairs 15–28 were also compared and matched; counts for pairs 1–14 were recovered from the batch exports and preserved in the supplemental ledger.
+
+This establishes computational reproducibility and data consistency for the specified finite instance and implementation. It is not an independent third-party replication, nor does it prove broader mathematical or cryptographic claims.

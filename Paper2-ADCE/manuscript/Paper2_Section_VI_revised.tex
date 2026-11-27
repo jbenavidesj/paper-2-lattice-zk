@@ -79,20 +79,22 @@ H_2=\log_2(M^2/Q);
 \]
 otherwise $H_2$ is undefined.
 
-\textbf{Theorem 3 (Equivalence).}
+\textbf{Theorem 3 (Equivalence for single-candidate centered lifting).}
 If both modular maps are injective on their respective supports
 and the matching procedure recovers the supported integer
-representatives exactly, image aggregation and direct enumeration
+representatives exactly by centered lifting, then the
+single-candidate direct implementation and image aggregation
 return identical $M,Q,S,\mu_{\max}$ and, when defined, $H_2$.
 
 \textit{Proof.}
 Injectivity gives a one-to-one correspondence between each
-supported integer vector and its modular image. Exact recovery
-ensures that modular matching neither loses nor duplicates a
-supported solution. The compatible image pairs are therefore in
-bijection with $\mathcal P(\tau)$, preserving their multiplicities.
-All four statistics consequently agree, as does the derived
-quantity $H_2$ whenever defined. \hfill$\square$
+supported integer vector and its modular image. Exact centered
+recovery ensures that the single-candidate implementation neither
+loses nor duplicates a supported solution. The compatible image
+pairs are therefore in bijection with $\mathcal P(\tau)$,
+preserving their multiplicities. All four statistics consequently
+agree, as does the derived quantity $H_2$ whenever defined.
+\hfill$\square$
 
 
 

@@ -1,7 +1,7 @@
 \section{Mathematical and Computational Validation}
 \label{sec:validation}
 
-This section establishes the conditions under which modular image aggregation and direct compatibility enumeration are equivalent, and reports the computational cross-validation for the canonical instance.
+This section proves two complementary facts: image-class aggregation is an exact factorization of the direct compatible-pair statistics without an injectivity assumption, while invertibility and finite-support bounds justify a single-candidate centered-lift implementation. It also reports the computational cross-validation for the canonical instance.
 
 \subsection{Injectivity on the Finite Supports}
 
@@ -54,7 +54,7 @@ support injectivity alone is insufficient for exact centered
 recovery. An implementation must then retain a residue-keyed
 dictionary of the original integer representatives.
 
-\subsection{Equivalence of the Two Computations}
+\subsection{Single-Candidate Recovery and Classwise Factorization}
 
 For positive opening-difference multiplicities $\nu_1(v)$ and
 $\nu_2(w)$, define

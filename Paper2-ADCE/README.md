@@ -23,6 +23,10 @@ The canonical data were cross-checked using direct compatibility enumeration and
 - `experiments/sagecell_full_validation.sage`: self-contained validation script for SageMathCell; it embeds the frozen model and both algorithms, so no separate files are required in the worksheet.
 - `validation/full_batch_export_reconciliation_2026-11-26.md`: row-by-row reconciliation report for all seven batch exports.
 
+## Related literature review
+
+A preliminary literature review and novelty-positioning note is maintained at `validation/related_literature_review_2026-11-26.md`. It covers sparse convolution, additive combinatorics, entropy, and the scope of the current contribution. This review is preliminary and is not a claim of exhaustive prior-art coverage.
+
 ## LaTeX integration
 
 The integrated IEEEtran master draft is `manuscript/Paper2_ADCE_main.tex`. It inputs Sections II–VI in order; Section V inputs `Paper2_canonical_tables.tex`. Keep all these files in the same manuscript directory.

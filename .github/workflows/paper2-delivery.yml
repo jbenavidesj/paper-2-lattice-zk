@@ -11,13 +11,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Download previously verified IEEEtran manuscript PDF
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Install LaTeX toolchain
         run: |
-          mkdir -p delivery/prebuilt_pdf
-          gh api repos/${{ github.repository }}/actions/artifacts/15240367510/zip > /tmp/paper2-pdf-artifact.zip
-          unzip -q /tmp/paper2-pdf-artifact.zip -d delivery/prebuilt_pdf
+          sudo apt-get update
+          sudo apt-get install -y texlive-latex-extra texlive-publishers texlive-science
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'

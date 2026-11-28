@@ -26,24 +26,21 @@
 \begin{abstract}
 This paper studies weighted compatibility statistics for pairs of
 integer difference vectors subject to a modular linear constraint.
-It defines a direct enumeration procedure that solves the compatibility
-equation for one channel and uses centered representatives to test
-membership in the other channel's finite support. We prove sufficient conditions under which a single-candidate direct
-implementation agrees with image-class aggregation: invertibility of
-the channel matrices, together with the support bound $4R<q$,
-guarantees injectivity and exact centered recovery for supports
-contained in $[-2R,2R]^d$. The direct procedure
-avoids constructing intermediate image-class summaries. After
-precomputing the matrix inverses, it has expected matching time
-$O(n_{\max}+d^2n_{\min})$ with $O(n_{\max})$ auxiliary storage;
-the one-time inverse computation costs $O(d^3)$ field operations. A finite experiment with
-$q=17$, $R=2$, eight three-bit messages, 28 unordered message pairs,
-and four configurations yields 112 evaluations. The two computational
-methods agree on all reported records. The experimental comparisons
-are descriptive; factorial effects are not statistically significant
-after Holm correction at the 5\% family-wise level. These results
-concern the specified finite instance and do not constitute a
-cryptographic security proof or a universal performance claim.
+It presents a direct enumeration procedure that solves the compatibility
+equation in one channel and tests the resulting centered representative
+against the finite support of the other channel. We establish sufficient
+conditions under which this procedure agrees exactly with aggregation
+by modular image classes. In particular, invertible channel maps and a
+support-width condition ensure unique recovery of the original integer
+vectors from their modular representatives. The direct procedure avoids
+constructing intermediate image-class summaries and uses a hash-based
+membership test. We analyze its expected matching cost and auxiliary
+storage after matrix inverses have been precomputed. A finite experiment
+exhausts all message pairs in a fixed instance across four configurations,
+producing 112 evaluations. The two computational methods agree on every
+record. The comparisons are descriptive, and no factorial effect remains
+statistically significant after Holm correction. The results do not
+establish cryptographic security or universal performance superiority.
 \end{abstract}
 
 \begin{IEEEkeywords}

@@ -1,0 +1,1 @@
+Rebuild final supplementary table with concise display columns; exact raw CSV remains in reproducibility archive.

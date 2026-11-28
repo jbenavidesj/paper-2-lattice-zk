@@ -102,38 +102,31 @@ alltext="\n".join(p.text for p in check.paragraphs)
 assert "DRAFT" not in alltext.upper()
 assert "Paper 1" in alltext and "Juan Benavides J." in alltext
 
-# Source bundle: exact master + all six TeX dependencies.
-srczip=OUT/"Paper2_ADCE_LaTeX_Source.zip"
-with zipfile.ZipFile(srczip,"w",zipfile.ZIP_DEFLATED) as z:
-    for p in sorted(SRC.glob("*.tex")): z.write(p,arcname=p.name)
-# Reproducibility bundle: canonical files, model, algorithms, tests, validation ledger.
-repro=OUT/"Paper2_ADCE_Reproducibility.zip"
-paths=[
-"Paper2-ADCE/experiments/README.md",
-"Paper2-ADCE/experiments/experiment_data.csv",
-"Paper2-ADCE/experiments/run_experiments.sage",
-"Paper2-ADCE/experiments/sagecell_full_validation.sage",
-"Paper2-ADCE/model/matrices.sage","Paper2-ADCE/model/scalar_openings.sage",
-"Paper2-ADCE/algorithms/image_aggregation.sage","Paper2-ADCE/algorithms/direct_enumeration.sage",
-"Paper2-ADCE/tests/unit_tests.sage",
-"Paper2-ADCE/validation/experiment_support_counts_2026-11-26.csv"]
-with zipfile.ZipFile(repro,"w",zipfile.ZIP_DEFLATED) as z:
-    for name in paths:
-        p=ROOT/name
-        if p.exists(): z.write(p,arcname=name)
-# Combined handoff package and checksum manifest.
-combined=OUT/"Paper2_ADCE_COMPLETE_DELIVERY.zip"
-items=[OUT/"Paper2_ADCE_manuscript.pdf",srczip,supp,OUT/"Paper2_ADCE_Cover_Letter.docx",repro]
-with zipfile.ZipFile(combined,"w",zipfile.ZIP_DEFLATED) as z:
-    for p in items: z.write(p,arcname=p.name)
-manifest=[]
-for p in [*items,combined]:
-    manifest.append(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}")
-(OUT/"SHA256SUMS.txt").write_text("\n".join(manifest)+"\n")
+# Submission source: one self-contained .tex file, with all six dependencies inlined.
+# This is the actual LaTeX source, not a .txt file and not a ZIP substitute.
+import re
+source_files={p.name:p.read_text() for p in SRC.glob("*.tex")}
+standalone=source_files["Paper2_ADCE_main.tex"]
+for _ in range(4):
+    for name,content in source_files.items():
+        if name=="Paper2_ADCE_main.tex": continue
+        standalone=standalone.replace(r"\input{"+name+"}",content)
+# Remove the explanatory self-reference in a comment in Section V.
+standalone=standalone.replace(
+    "% from the main IEEEtran manuscript with: \\input{Paper2_Section_V_revised.tex}",
+    "% Section V is inlined in this single-file submission source."
+)
+assert not re.search(r"\\input\\{[^}]+\\}",standalone), "Unresolved LaTeX input remains"
+(OUT/"Paper2_ADCE_manuscript.tex").write_text(standalone)
+
+# Keep only the four intended submission files in the delivery output directory.
+for extra in ["Paper2_ADCE_LaTeX_Source.zip","Paper2_ADCE_Reproducibility.zip",
+              "Paper2_ADCE_COMPLETE_DELIVERY.zip","SHA256SUMS.txt"]:
+    p=OUT/extra
+    if p.exists(): p.unlink()
 # Structural checks.
-for p in [supp,OUT/"Paper2_ADCE_Cover_Letter.docx",srczip,repro,combined]:
+for p in [supp,OUT/"Paper2_ADCE_Cover_Letter.docx",OUT/"Paper2_ADCE_manuscript.tex"]:
     assert p.exists() and p.stat().st_size>1000
-for p in [srczip,repro,combined]:
-    with zipfile.ZipFile(p) as z: assert z.testzip() is None
+assert len(list(OUT.iterdir()))==4, "Delivery must contain exactly four files"
 print("DELIVERY_BUILD_PASS")
 for p in sorted(OUT.iterdir()): print(p.name,p.stat().st_size)

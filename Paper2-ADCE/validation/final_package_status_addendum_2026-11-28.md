@@ -72,3 +72,24 @@ This closes the full-PDF layout/readability pass for the current build. It does 
 ## Remaining before submission
 
 The PDF and supplementary data package now have successful build/reconciliation evidence. Submission is still not authorized or declared ready. Remaining items are author-side metadata and corresponding-author contact verification, current live journal-portal requirements, required/optional disclosures and cover letter decisions, final source-file assembly, and the actual portal preflight. No submission has been made.
+
+
+## IEEE Computer Society author-instruction refresh (checked 2026-11-28)
+
+The current IEEE Computer Society general author-guidance page and the current IEEE Transactions on Computers general-submission page were rechecked.
+
+- TC general submissions are directed to the IEEE Author Portal. The manuscript type should be the regular-paper category for this non-special-issue submission, subject to the live portal's exact available label.
+- The journal's current general call confirms the 12-page full-paper limit. The 11-page manuscript is within that stated limit.
+- IEEE Computer Society journal submissions require an ORCID associated with the author account. The author has supplied an ORCID identifier in the working conversation; the account association and profile details still need author-side confirmation.
+- The Computer Society guidance requires accurate author name, postal address, and email in the submission account. The corresponding-author email and address must be supplied/confirmed by the author; neither is inferred from the manuscript.
+- The submission system requests taxonomy-driven ACM Computing Classification keywords and recommends at least three. The six manuscript Index Terms are not a substitute for selecting the taxonomy entries in the portal.
+- TC does not offer double-anonymous review; the named author block is therefore not to be anonymized.
+- IEEE requires single-journal-at-a-time submission and disclosure/copying of relevant prior or derivative versions where applicable. The author must confirm the originality and submission-status declarations at the point of submission.
+- The general guidance does not establish a universal mandatory cover-letter requirement for every regular TC submission. Follow the live portal's requirements if a cover letter or disclosure upload is requested.
+
+References checked:
+- IEEE Computer Society, “How to Get Published: Author Guidelines”: https://www.computer.org/publications/author-resources
+- IEEE Computer Society, “Call for Papers: General Submissions” (IEEE Transactions on Computers): https://www.computer.org/digital-library/journals/tc/call-for-papers-general-submissions
+- IEEE Author Center, “The IEEE Article Submission Process”: https://journals.ieeeauthorcenter.ieee.org/submit-your-article-for-peer-review/the-ieee-article-submission-process/
+
+This is a requirements refresh, not a portal inspection. No account was accessed, no files were uploaded, and no submission was started or sent.

@@ -1,0 +1,172 @@
+% Section IV — Mathematical Characterization and Direct Enumeration
+\section{Mathematical Characterization and Direct Enumeration}
+\label{sec:direct-enumeration}
+
+This section presents a single-candidate direct procedure for
+computing the compatible statistics of
+Section~\ref{sec:compatible-statistics}. The classwise aggregation
+identities themselves do not require injectivity; as established
+in Section~\ref{sec:validation}, they remain exact when modular
+image classes contain multiple integer representatives. The
+injectivity and centered-recovery theorems proved there instead
+justify the implementation below, which tests one centered-lift
+candidate per traversed support vector.
+
+\subsection{Finite-Support Condition}
+
+Each difference histogram is supported in
+$[-2R,2R]^4\cap\mathbb Z^4$. Assume that $K_1$ and $K_2$ are
+invertible over $\mathbb F_q$ and that
+\[
+4R<q.
+\]
+Under this sufficient condition, reduction modulo $q$ is
+injective on each difference support, and centered lifting
+recovers every supported coordinate exactly. For the canonical
+instance, $q=17$ and $R=2$, so $4R=8<17$.
+
+\subsection{Direct Matching}
+
+The compatibility equation can be solved for either channel.
+For a supported $v$, the unique modular candidate in the second
+channel is
+\[
+w=K_2^{-1}(\tau-K_1v)\pmod q.
+\]
+For a supported $w$, the corresponding first-channel candidate
+is
+\[
+v=K_1^{-1}(\tau-K_2w)\pmod q.
+\]
+After centered lifting, the candidate is checked against the
+integer support of the other histogram and its multiplicity is
+retrieved. Traversing the smaller support reduces the number of matrix-vector solves; storing the larger support in a hash table uses $O(n_{\max})$ auxiliary storage. This is a time--space tradeoff: storing the smaller support instead would reduce table storage but require traversing the larger support.
+
+\begin{algorithm}[t]
+\caption{Direct compatible-difference enumeration}
+\label{alg:direct-compatible}
+\begin{algorithmic}[1]
+\Require Difference histograms $\nu_1,\nu_2$, invertible
+matrices $K_1,K_2$, target $\tau$, prime $q$
+\Ensure $M,Q,S,\mu_{\max}$
+\State Initialize $M\gets0$, $Q\gets0$, $S\gets0$,
+$\mu_{\max}\gets0$
+\If{$|\operatorname{supp}(\nu_1)|\leq
+|\operatorname{supp}(\nu_2)|$}
+  \State Store $\nu_2$ in a hash table keyed by integer vectors
+  \ForAll{$v\in\operatorname{supp}(\nu_1)$}
+    \State $r\gets K_2^{-1}(\tau-K_1v)\pmod q$
+    \State $w\gets\operatorname{lift}_q(r)$ coordinatewise
+    \If{$w\in\operatorname{supp}(\nu_2)$}
+      \State $\omega\gets\nu_1(v)\nu_2(w)$
+      \State $M\gets M+\omega$; $Q\gets Q+\omega^2$
+      \State $S\gets S+1$; $\mu_{\max}\gets
+      \max(\mu_{\max},\omega)$
+    \EndIf
+  \EndFor
+\Else
+  \State Store $\nu_1$ in a hash table keyed by integer vectors
+  \ForAll{$w\in\operatorname{supp}(\nu_2)$}
+    \State $r\gets K_1^{-1}(\tau-K_2w)\pmod q$
+    \State $v\gets\operatorname{lift}_q(r)$ coordinatewise
+    \If{$v\in\operatorname{supp}(\nu_1)$}
+      \State $\omega\gets\nu_1(v)\nu_2(w)$
+      \State $M\gets M+\omega$; $Q\gets Q+\omega^2$
+      \State $S\gets S+1$; $\mu_{\max}\gets
+      \max(\mu_{\max},\omega)$
+    \EndIf
+  \EndFor
+\EndIf
+\State \Return $(M,Q,S,\mu_{\max})$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Correctness of the Matching Loop}
+
+The loop maintains the following invariant: after processing any
+prefix of the traversed support, the accumulators contain exactly
+the contributions of compatible pairs whose traversed coordinate
+lies in that prefix. Initially the prefix is empty and all four
+accumulators are zero, so the invariant holds.
+
+For each traversed vector, invertibility of the matrix in the
+indexed channel gives exactly one modular solution to the
+compatibility equation. Under the finite-support condition,
+Theorem~2 recovers its unique supported integer representative
+whenever that representative exists. The hash-table membership
+test therefore accepts precisely when the current traversed vector
+belongs to a compatible pair. It cannot accept an unsupported
+representative, and it cannot miss a supported compatible pair.
+
+Moreover, each pair in \(\mathcal P(\tau)\) has exactly one
+coordinate in the traversed support. Since that coordinate is
+visited once and its opposite coordinate is uniquely determined
+by the modular equation, every compatible pair is accumulated
+exactly once. The updates add its weight to \(M\), its squared
+weight to \(Q\), one to \(S\), and compare its weight with
+\(\mu_{\max}\). Thus the invariant is preserved by each iteration.
+At termination the traversed prefix is the full support, so the
+accumulators equal the four direct statistics. This establishes
+the correctness of the matching loop under the stated hypotheses.
+
+The support-membership test is exact because the centered
+representative equals the original integer vector under the
+stated finite-support condition. If the condition does not hold,
+an implementation must retain the original integer
+representatives associated with modular residues rather than
+assuming centered lifting is exact.
+
+\subsection{Implementation Details and Boundary Cases}
+
+The hash table stores one entry for each distinct supported
+integer vector in the indexed histogram, with the corresponding
+histogram multiplicity as its value. The key is the full
+four-coordinate integer vector, not its image under $K_i$.
+Accordingly, the membership query tests equality in the original
+difference support and retrieves the exact multiplicity required
+to form $\omega(v,w)$. This choice is consistent with the
+single-candidate centered-recovery condition: modular arithmetic
+generates a candidate, while the integer support table certifies
+that the candidate is an actual supported vector.
+
+The two branches are symmetric. If the supports have equal
+cardinality, the first branch is selected; either choice traverses
+one support once and stores the other. If either support is empty,
+the smaller-support loop has no iterations, and the initialized
+statistics remain zero. This agrees with the empty-compatible-set
+convention in Section~III. In particular, the entropy is not
+evaluated in this case; for a nonempty result it can be computed
+from the returned accumulators as $H_2=\log_2(M^2/Q)$.
+
+The modular inverses depend only on $K_1,K_2$ and $q$, not on the
+target $\tau$. They can therefore be computed once and reused
+across message pairs and configurations whenever the matrices
+and modulus are unchanged. Each iteration then consists of a
+matrix-vector product and subtraction in $\mathbb F_q$, a
+coordinatewise centered lift, one hash-table lookup, and constant
+many accumulator updates. The lookup returns a stored
+multiplicity; it does not require enumerating the opening pairs
+that contributed to that histogram entry.
+
+\subsection{Complexity}
+
+Let $n_i=|\operatorname{supp}(\nu_i)|$,
+$n_{\min}=\min(n_1,n_2)$, and
+$n_{\max}=\max(n_1,n_2)$. Building a hash table for the larger
+support and traversing the smaller support requires expected
+\[
+O(n_{\max}+d^2n_{\min})
+\]
+time for dense matrix-vector operations in dimension $d$, and
+$O(n_{\max})$ auxiliary storage, under the usual expected-time hash-table
+lookup assumption~\cite[Ch.~11]{clrs2022}. If the two matrix inverses
+are not precomputed, their one-time computation adds $O(d^3)$ field
+operations; thus the full bound is $O(d^3+n_{\max}+d^2n_{\min})$.
+When the matrices are fixed across many targets, the inverse cost is
+amortized and can be excluded from each subsequent matching query.
+For fixed $d$, the matching stage is expected $O(n_1+n_2)$. This is not an asymptotic
+improvement over hash-based image aggregation, which can also
+achieve linear expected matching time after histogram
+construction. The direct procedure instead makes the
+compatibility equation explicit and avoids constructing
+intermediate image-class summaries.

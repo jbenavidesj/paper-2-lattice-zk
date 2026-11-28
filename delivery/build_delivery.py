@@ -112,7 +112,7 @@ for _ in range(4):
         if name=="Paper2_ADCE_main.tex": continue
         standalone=standalone.replace(r"\input{"+name+"}",content)
 # Final explicit expansion of the nested table include in Section V.
-standalone=standalone.replace(r"\\input{Paper2_canonical_tables.tex}",source_files["Paper2_canonical_tables.tex"])
+standalone=standalone.replace(r"\input{Paper2_canonical_tables.tex}",source_files["Paper2_canonical_tables.tex"])
 # Remove the explanatory self-reference in a comment in Section V.
 standalone=standalone.replace(
     "% from the main IEEEtran manuscript with: \\input{Paper2_Section_V_revised.tex}",

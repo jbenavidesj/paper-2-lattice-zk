@@ -85,6 +85,7 @@ jobs:
           zip -r dist/Paper2-ADCE-supplementary.zip \
             Paper2-ADCE/supplementary/README.md \
             Paper2-ADCE/experiments/experiment_data.csv \
+            experiment_data_reproduced.csv \
             Paper2-ADCE/experiments/run_experiments.sage \
             Paper2-ADCE/experiments/sagecell_full_validation.sage \
             Paper2-ADCE/model/matrices.sage \

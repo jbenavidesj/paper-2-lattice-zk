@@ -97,17 +97,23 @@ assert "Paper 1" in alltext and "Juan Benavides J." in alltext
 import re
 source_files={p.name:p.read_text() for p in SRC.glob("*.tex")}
 standalone=source_files["Paper2_ADCE_main.tex"]
-for _ in range(4):
-    for name,content in source_files.items():
-        if name=="Paper2_ADCE_main.tex": continue
-        standalone=standalone.replace(r"\input{"+name+"}",content)
-# Final explicit expansion of the nested table include in Section V.
-standalone=standalone.replace(r"\input{Paper2_canonical_tables.tex}",source_files["Paper2_canonical_tables.tex"])
-# Remove the explanatory self-reference in a comment in Section V.
-standalone=standalone.replace(
-    "% from the main IEEEtran manuscript with: \\input{Paper2_Section_V_revised.tex}",
-    "% Section V is inlined in this single-file submission source."
-)
+# Expand each declared dependency exactly once, in dependency order.  Do not
+# recursively replace arbitrary text: LaTeX examples in comments can otherwise
+# be mistaken for live includes and duplicate whole sections.
+dependency_order=[
+    "Paper2_Section_II_system_model.tex",
+    "Paper2_Section_III_compatible_statistics.tex",
+    "Paper2_Section_IV_characterization_algorithm.tex",
+    "Paper2_Section_V_revised.tex",
+    "Paper2_Section_VI_revised.tex",
+]
+for name in dependency_order:
+    token=r"\input{"+name+"}"
+    assert standalone.count(token)==1, f"Expected exactly one include for {name}"
+    standalone=standalone.replace(token,source_files[name],1)
+table_token=r"\input{Paper2_canonical_tables.tex}"
+assert standalone.count(table_token)==1, "Expected exactly one canonical-table include"
+standalone=standalone.replace(table_token,source_files["Paper2_canonical_tables.tex"],1)
 assert not re.search(r"\\input\\{[^}]+\\}",standalone), "Unresolved LaTeX input remains"
 (OUT/"Paper2_ADCE_manuscript.tex").write_text(standalone)
 

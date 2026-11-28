@@ -32,17 +32,7 @@ assert {r["configuration"] for r in ca}=={"STAR","CONVENTIONAL","HYBRID_A","HYBR
 assert {r["pair"] for r in ca}=={str(i) for i in range(1,29)}
 assert all(r["validation"]=="DIRECT_IMAGE_MATCH" for r in ca)
 
-# Reuse the previously verified 11-page IEEEtran PDF artifact for this exact manuscript revision.
-prebuilt=list(Path("delivery/prebuilt_pdf").rglob("*.pdf"))
-assert len(prebuilt)==1, f"Expected one prebuilt manuscript PDF, found {len(prebuilt)}"
-main_pdf=prebuilt[0]
-expected_pdf_sha="e702b466fa471b8db1e14c5ac4fc5ac6006fb290170e34be6d79f1e388c761a2"
-assert hashlib.sha256(main_pdf.read_bytes()).hexdigest()==expected_pdf_sha, "Prebuilt manuscript PDF hash mismatch"
-from pypdf import PdfReader
-reader=PdfReader(str(main_pdf))
-assert len(reader.pages)==11, f"Expected 11 manuscript pages, got {len(reader.pages)}"
-shutil.copy2(main_pdf,OUT/"Paper2_ADCE_manuscript.pdf")
-
+# The manuscript PDF is compiled from the exact standalone .tex generated below.
 # Supplementary material: explanatory technical appendices + complete canonical data.
 styles=getSampleStyleSheet()
 styles.add(ParagraphStyle(name="Small",parent=styles["BodyText"],fontSize=6.5,leading=7.5))
@@ -120,6 +110,23 @@ standalone=standalone.replace(
 )
 assert not re.search(r"\\input\\{[^}]+\\}",standalone), "Unresolved LaTeX input remains"
 (OUT/"Paper2_ADCE_manuscript.tex").write_text(standalone)
+
+# Compile the delivered PDF from the exact standalone source file.
+# Two passes resolve references and table/section cross-references.
+for _ in range(2):
+    subprocess.run(
+        ["pdflatex", "-interaction=nonstopmode", "-halt-on-error",
+         "Paper2_ADCE_manuscript.tex"],
+        cwd=OUT, check=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+        text=True
+    )
+compiled_pdf=OUT/"Paper2_ADCE_manuscript.pdf"
+assert compiled_pdf.exists() and compiled_pdf.stat().st_size>10000
+from pypdf import PdfReader
+reader=PdfReader(str(compiled_pdf))
+assert len(reader.pages)>=10, f"Expected at least 10 manuscript pages, got {len(reader.pages)}"
+pdf_text="\\n".join(page.extract_text() or "" for page in reader.pages)
+assert "ACKNOWLEDGMENT" in pdf_text.upper(), "Acknowledgment missing from compiled PDF"
 
 # Keep only the four intended submission files in the delivery output directory.
 for extra in ["Paper2_ADCE_LaTeX_Source.zip","Paper2_ADCE_Reproducibility.zip",

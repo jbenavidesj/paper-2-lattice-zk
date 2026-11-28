@@ -127,6 +127,12 @@ for extra in ["Paper2_ADCE_LaTeX_Source.zip","Paper2_ADCE_Reproducibility.zip",
 # Structural checks.
 for p in [supp,OUT/"Paper2_ADCE_Cover_Letter.docx",OUT/"Paper2_ADCE_manuscript.tex"]:
     assert p.exists() and p.stat().st_size>1000
-assert len(list(OUT.iterdir()))==4, "Delivery must contain exactly four files"
+expected_names={"Paper2_ADCE_manuscript.pdf","Paper2_ADCE_manuscript.tex",
+                 "Paper2_ADCE_Supplementary_Material.pdf","Paper2_ADCE_Cover_Letter.docx"}
+for p in OUT.iterdir():
+    if p.name not in expected_names:
+        if p.is_file(): p.unlink()
+        elif p.is_dir(): shutil.rmtree(p)
+assert {p.name for p in OUT.iterdir()}==expected_names, "Delivery must contain exactly four files"
 print("DELIVERY_BUILD_PASS")
 for p in sorted(OUT.iterdir()): print(p.name,p.stat().st_size)

@@ -1,0 +1,311 @@
+% Main IEEEtran manuscript for Paper 2.
+% Compile from this directory with:
+%   pdflatex Paper2_ADCE_main.tex
+%   pdflatex Paper2_ADCE_main.tex
+%
+% Author metadata follows the approved format used in Paper 1.
+
+\documentclass[journal]{IEEEtran}
+
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{cite}
+\usepackage{url}
+
+\title{Direct Enumeration of Compatible Modular Differences under Finite-Support Conditions}
+
+% Independent-researcher affiliation; no institutional affiliation is implied.
+\author{Juan Benavides J.\\
+\textit{Independent Researcher --- Cryptography \& Cybersecurity}}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+This paper studies weighted compatibility statistics for pairs of
+integer difference vectors subject to a modular linear constraint.
+It presents a direct enumeration procedure that solves the compatibility
+equation in one channel and tests the resulting centered representative
+against the finite support of the other channel. We establish sufficient
+conditions under which this procedure agrees exactly with aggregation
+by modular image classes. In particular, invertible channel maps and a
+support-width condition ensure unique recovery of the original integer
+vectors from their modular representatives. The direct procedure avoids
+constructing intermediate image-class summaries and uses a hash-based
+membership test. We analyze its expected matching cost and auxiliary
+storage after matrix inverses have been precomputed. A finite experiment
+exhausts all message pairs in a fixed instance across four configurations,
+producing 112 evaluations. The two computational methods agree on every
+record. The comparisons are descriptive, and no factorial effect remains
+statistically significant after Holm correction. The results do not
+establish cryptographic security or universal performance superiority.
+\end{abstract}
+
+\begin{IEEEkeywords}
+modular arithmetic, finite supports, compatible differences,
+collision entropy, direct enumeration, image aggregation.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\label{sec:introduction}
+
+Modular compatibility problems arise when two finite collections of
+integer difference vectors must satisfy a linear relation over a
+finite field. A direct evaluation may enumerate candidate pairs, while
+an alternative groups vectors by their modular images and aggregates
+the corresponding multiplicities. The latter can reduce repeated
+matching work, but it introduces intermediate image-class summaries
+and requires care when distinct integer vectors can share a modular
+image.
+
+This paper formulates weighted statistics for such compatible pairs
+and studies when the two computational formulations agree exactly.
+The central finite-support condition is simple: when the channel
+matrices are invertible over $\mathbb F_q$ and each difference support
+lies in $[-2R,2R]^d$, the inequality $4R<q$ guarantees injectivity
+of reduction modulo $q$ on that support and exact recovery by centered
+lifting. Under these conditions, the single-candidate direct implementation
+and modular image aggregation count the same supported pairs with
+the same multiplicities.
+
+The direct procedure solves the compatibility equation for one
+channel, centered-lifts the modular candidate, and checks membership
+in the other channel's integer support. It stores the larger support
+in a hash table and traverses the smaller support. Its purpose is not
+to claim an asymptotic improvement over image aggregation; rather, it
+provides an explicit matching formulation that avoids constructing
+intermediate image-class summaries.
+
+The paper makes three contributions. First, it defines weighted
+compatibility statistics, including total mass, squared-weight mass,
+support-pair count, maximum compatible weight, and collision entropy.
+Second, it establishes sufficient injectivity and centered-recovery
+conditions and proves that the single-candidate direct implementation
+agrees with image-class aggregation under those conditions. Third, it evaluates the methods on a fixed instance with
+$q=17$, $R=2$, eight three-bit messages, all 28 unordered message
+pairs, and four ordered configurations. The 112 records agree across
+the two implementations. The observed configuration differences are
+reported as finite-instance descriptive results; none of the three
+factorial effects remains statistically significant after Holm
+correction at the 5\% family-wise level.
+
+\subsection{Representation Functions, Additive Energy, and Finite-Field Solution Counts}
+
+The total compatible mass $M$ is a weighted representation
+function for the fixed target $\tau$, while $S$ is the corresponding
+unweighted count of compatible integer pairs. In particular,
+Zhuang, Cheng, and Wen study counts of representations in prime
+finite fields and, more generally, solution counts for linear
+equations over subsets of finite fields~\cite{zhuang2022}. Their
+framework is a close antecedent for the unweighted finite-field
+solution-counting aspect of our statistic $S$. Reis gives exact counts for a different structured class of
+linearized-polynomial equations over finite-field extensions
+~\cite{reis2020}. Bagshaw and Shparlinski study energy bounds and
+bilinear forms in function fields~\cite{bagshaw2022}.
+
+The present paper does not claim that representation functions,
+finite-field solution counting, or additive energy are new. Its
+formulation instead starts from two separately weighted integer
+difference histograms, applies distinct invertible channel matrices,
+and imposes a fixed modular target. The finite-support hypothesis
+allows a centered lift to recover the original integer difference
+vectors, so that a direct hash-based enumeration can be compared
+exactly with image-class aggregation. The equivalence statement is
+a bijective consequence of injectivity and exact recovery; the
+paper's contribution must therefore be assessed as this specific
+weighted bounded-integer formulation and its explicit conditions,
+not as a new general counting principle.
+
+Related work on sparse convolution also studies stability under
+sparsity assumptions~\cite{walk2017}. Its focus is
+on norm stability for convolution on torsion-free discrete Abelian
+groups, rather than the bounded-support modular lifting equivalence
+proved here.
+\subsection{Relation to Sparse Convolution and Additive Combinatorics}
+
+The compatibility equation is related to convolution and sumset
+problems, where one studies representations of a target as a sum of
+elements drawn from two finite supports. A substantial literature
+develops output-sensitive algorithms for sparse nonnegative and
+general convolution; representative results include deterministic
+and randomized near-linear-time algorithms and later improvements
+based on the large sieve~\cite{bringmann2022,jin2026}. Those works
+address broader convolution-computation problems, whereas the
+present paper studies a fixed-target weighted compatibility join
+with channel-specific invertible linear maps and an exact
+finite-support recovery condition. We therefore do not claim a new
+general sparse-convolution algorithm.
+
+The use of entropy to study additive structure also has established
+precedents. Ruzsa developed explicit connections between sumset
+cardinality inequalities and entropy inequalities~\cite{ruzsa2009};
+Green, Manners, and Tao develop this entropic viewpoint further
+in additive combinatorics~\cite{green2024}. These works provide
+context rather than an identity with the order-two statistic used here.
+Here, the order-two entropy is used as a descriptive statistic of
+the normalized weights on the compatible-pair set; it is not
+presented as a new entropy concept or as a cryptographic security
+measure.
+
+\subsection{Problem Scope and Research Questions}
+
+The problem considered here is a fixed-target compatibility join.
+Let \(\mathcal V_1,\mathcal V_2\subset\mathbb Z^d\) be finite
+supports with positive integer multiplicity functions
+\(\nu_1,\nu_2\), let \(K_1,K_2\in\mathbb F_q^{d\times d}\),
+and fix \(\tau\in\mathbb F_q^d\). The compatible
+integer-pair set is
+\[
+\mathcal P_\tau=
+\{(v,w)\in\mathcal V_1\times\mathcal V_2:
+K_1v+K_2w=\tau\pmod q\}.
+\]
+The computational question is whether the weighted statistics of
+\(\mathcal P_\tau\) can be obtained either by grouping each support
+according to its modular image or by enumerating supported
+representatives directly, and which hypotheses make a one-candidate
+inverse-and-lift test exact.
+
+This question has three distinct parts. The first is algebraic:
+image classes partition the compatible-pair set, so classwise
+factorization gives exact aggregation identities without requiring
+injectivity. The second is representational: invertibility of the
+channel maps and a support-width condition ensure that a modular
+candidate identifies one and only one integer representative.
+The third is algorithmic: once this unique representative is
+available, a hash membership test implements the fixed-target join
+without materializing all image-class summaries. Keeping these
+parts separate is essential; the algebraic identities do not depend
+on the stronger hypotheses needed by the direct recovery procedure.
+
+The evaluation is deliberately narrower than a general algorithmic
+benchmark. It fixes the matrices, prime, integration parameter,
+message set, and four configurations specified in Section~II, and
+exhausts all unordered message pairs for that instance. The
+experiment therefore checks exact agreement and describes the
+resulting statistics for this construction. It does not estimate
+average-case behavior over randomly sampled matrices, establish
+asymptotic superiority over alternative joins, or demonstrate
+cryptographic security. These questions require different
+experiments or proofs and are outside the present claim.
+
+The remainder of the paper is organized as follows. Section~II
+introduces the system model and scalar openings. Section~III defines
+the compatible statistics and image-class aggregation. Section~IV
+presents the direct enumeration algorithm and its complexity.
+Section~V reports the experimental evaluation. Section~VI proves
+the equivalence conditions and documents the computational validation.
+
+\input{Paper2_Section_II_system_model.tex}
+\input{Paper2_Section_III_compatible_statistics.tex}
+\input{Paper2_Section_IV_characterization_algorithm.tex}
+\input{Paper2_Section_V_revised.tex}
+\input{Paper2_Section_VI_revised.tex}
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+This paper has developed a weighted formulation of fixed-target
+compatibility between two finite integer supports under channel-specific
+modular linear maps. The image-class viewpoint gives exact aggregation
+identities by partitioning the supported compatible pairs into
+Cartesian products of residue classes; these identities do not require
+injectivity. For the single-candidate direct procedure, stronger
+conditions are needed. Invertible channel maps together with
+\(4R<q\) guarantee injectivity on supports contained in
+\([-2R,2R]^d\) and exact recovery by centered lifting. Under these
+hypotheses, direct enumeration and image-class aggregation preserve
+the same weighted statistics, including collision entropy whenever
+the compatible set is nonempty.
+
+The direct algorithm makes the fixed-target join explicit and avoids
+constructing intermediate image-class summaries. Its expected
+matching complexity is linear in the larger indexed support plus
+the matrix-vector work on the smaller support, after the channel
+inverses have been computed. This is a time--space formulation,
+not a claim of asymptotic superiority over image aggregation; the
+cost of constructing the input histograms may remain dominant.
+
+The finite evaluation exhausts the 28 unordered message pairs across
+four configurations for the specified instance, yielding 112
+configuration--pair records. The two implementations agree on every
+record. Although the descriptive summaries show configuration-level
+variation, none of the three factorial effects remains significant
+after Holm correction at the 5\% family-wise level. Accordingly,
+the experiment supports implementation consistency for this fixed
+instance, not a general ranking of configurations or a prediction
+for other parameter choices. A broader assessment would require
+additional primes, matrices, support distributions, independently
+generated instances, and measured runtime and memory on specified
+hardware. Any cryptographic use would also require a separate
+security model and proof; neither is supplied by the present
+enumeration and counting results.
+
+\begin{thebibliography}{12}
+
+\bibitem{zhuang2022}
+J. Zhuang, Q. Cheng, and J. Wen, ``Solution counts and sums of roots of unity,''
+\emph{Journal of Number Theory}, vol. 240, pp. 551--561, 2022,
+doi: 10.1016/j.jnt.2022.02.008.
+
+\bibitem{reis2020}
+L. Reis, ``Counting solutions of special linear equations over finite fields,''
+\emph{Finite Fields and Their Applications}, vol. 68, Art. no. 101759, 2020,
+doi: 10.1016/j.ffa.2020.101759.
+
+\bibitem{bagshaw2022}
+C. Bagshaw and I. E. Shparlinski, ``Energy bounds, bilinear forms and their
+applications in function fields,'' \emph{Finite Fields and Their Applications},
+vol. 82, Art. no. 102048, 2022, doi: 10.1016/j.ffa.2022.102048.
+
+\bibitem{walk2017}
+P. Walk, P. Jung, and G. E. Pfander, ``On the stability of sparse convolutions,''
+\emph{Applied and Computational Harmonic Analysis}, vol. 42, no. 1,
+pp. 117--134, 2017, doi: 10.1016/j.acha.2015.08.002.
+
+\bibitem{bringmann2022}
+K. Bringmann, N. Fischer, and V. Nakos,
+``Deterministic and Las Vegas algorithms for sparse nonnegative convolution,''
+in \emph{Proc. 2022 ACM-SIAM Symp. Discrete Algorithms (SODA)},
+2022, pp. 3069--3090, doi: 10.1137/1.9781611977073.119.
+
+\bibitem{jin2026}
+C. Jin and Y. Xu,
+``Shaving logs via large sieve inequality: Faster algorithms for sparse convolution and more,''
+\emph{SIAM Journal on Computing}, published online Nov. 6, 2026,
+doi: 10.1137/24M1690229.
+
+\bibitem{ruzsa2009}
+I. Z. Ruzsa, ``Sumsets and entropy,''
+\emph{Random Structures \& Algorithms}, vol. 34, no. 1,
+pp. 1--10, 2009, doi: 10.1002/rsa.20248.
+
+\bibitem{green2024}
+B. Green, F. Manners, and T. Tao, ``Sumsets and entropy revisited,''
+\emph{Random Structures \& Algorithms}, vol. 66, no. 1, Art. no. e21252,
+2025, doi: 10.1002/rsa.21252.
+
+\bibitem{renyi1961}
+A. R\'enyi, ``On measures of entropy and information,''
+in \emph{Proc. Fourth Berkeley Symp. on Mathematical Statistics and Probability},
+vol. 1, Berkeley, CA, USA, 1961, pp. 547--561.
+
+\bibitem{clrs2022}
+T. H. Cormen, C. E. Leiserson, R. L. Rivest, and C. Stein,
+\emph{Introduction to Algorithms}, 4th ed. Cambridge, MA, USA:
+The MIT Press, 2022.
+
+\bibitem{holm1979}
+S. Holm, ``A simple sequentially rejective multiple test procedure,''
+\emph{Scandinavian Journal of Statistics}, vol. 6, no. 2,
+pp. 65--70, 1979, doi: 10.2307/4615733.
+
+\bibitem{spearman1904}
+C. Spearman, ``The proof and measurement of association between two things,''
+\emph{The American Journal of Psychology}, vol. 15, no. 1,
+pp. 72--101, 1904, doi: 10.2307/1412159.
+\end{thebibliography}
+
+\end{document}

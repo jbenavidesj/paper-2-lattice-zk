@@ -13,10 +13,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: Download previously verified IEEEtran manuscript PDF
         env:
-          GH_TOKEN: ${dollar}{{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p delivery/prebuilt_pdf
-          gh api repos/${dollar}{{ github.repository }}/actions/artifacts/15240367510/zip > /tmp/paper2-pdf-artifact.zip
+          gh api repos/${{ github.repository }}/actions/artifacts/15240367510/zip > /tmp/paper2-pdf-artifact.zip
           unzip -q /tmp/paper2-pdf-artifact.zip -d delivery/prebuilt_pdf
       - uses: actions/setup-python@v5
         with:

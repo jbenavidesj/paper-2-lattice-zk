@@ -1,7 +1,7 @@
 from pathlib import Path
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER
-from reportlab.lib.pagesizes import letter
+from reportlab.lib.pagesizes import letter, landscape
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import inch
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak, Preformatted
@@ -45,10 +45,10 @@ shutil.copy2(main_pdf,OUT/"Paper2_ADCE_manuscript.pdf")
 
 # Supplementary material: explanatory technical appendices + complete canonical data.
 styles=getSampleStyleSheet()
-styles.add(ParagraphStyle(name="Small",parent=styles["BodyText"],fontSize=8,leading=10))
+styles.add(ParagraphStyle(name="Small",parent=styles["BodyText"],fontSize=6.5,leading=7.5))
 styles.add(ParagraphStyle(name="CenteredTitle",parent=styles["Title"],alignment=TA_CENTER))
 supp=OUT/"Paper2_ADCE_Supplementary_Material.pdf"
-doc=SimpleDocTemplate(str(supp),pagesize=letter,rightMargin=.62*inch,leftMargin=.62*inch,topMargin=.62*inch,bottomMargin=.62*inch)
+doc=SimpleDocTemplate(str(supp),pagesize=landscape(letter),rightMargin=.5*inch,leftMargin=.5*inch,topMargin=.5*inch,bottomMargin=.5*inch)
 story=[Paragraph("Supplementary Material and Appendices",styles["CenteredTitle"]),
        Paragraph("Direct Enumeration of Compatible Modular Differences under Finite-Support Conditions",styles["Heading2"]),
        Paragraph("Juan Benavides J. — Independent Researcher, Cryptography &amp; Cybersecurity",styles["BodyText"]),
@@ -71,7 +71,7 @@ header=rows[0]
 table_data=[[Paragraph(str(x),styles["Small"]) for x in header]]
 for row in rows[1:]:
     table_data.append([Paragraph(str(x),styles["Small"]) for x in row])
-col_widths=[.30*inch,.36*inch,.36*inch,.62*inch,.80*inch,.48*inch,.62*inch,.32*inch,.48*inch,.54*inch,.40*inch,.40*inch,.70*inch]
+col_widths=[.42*inch,.52*inch,.52*inch,.95*inch,1.15*inch,.70*inch,.95*inch,.42*inch,.75*inch,.72*inch,.65*inch,.65*inch,1.10*inch]
 t=Table(table_data,colWidths=col_widths,repeatRows=1)
 t.setStyle(TableStyle([("BACKGROUND",(0,0),(-1,0),colors.HexColor("#e8edf3")),("GRID",(0,0),(-1,-1),.25,colors.grey),("VALIGN",(0,0),(-1,-1),"TOP"),("LEFTPADDING",(0,0),(-1,-1),2),("RIGHTPADDING",(0,0),(-1,-1),2),("TOPPADDING",(0,0),(-1,-1),2),("BOTTOMPADDING",(0,0),(-1,-1),2)]))
 story.append(t)

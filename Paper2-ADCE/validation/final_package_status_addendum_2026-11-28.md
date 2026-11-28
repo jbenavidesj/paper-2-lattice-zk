@@ -93,3 +93,28 @@ References checked:
 - IEEE Author Center, “The IEEE Article Submission Process”: https://journals.ieeeauthorcenter.ieee.org/submit-your-article-for-peer-review/the-ieee-article-submission-process/
 
 This is a requirements refresh, not a portal inspection. No account was accessed, no files were uploaded, and no submission was started or sent.
+
+
+## Submission taxonomy shortlist (editorial recommendation; not yet entered in portal)
+
+Based on the manuscript's actual content and the IEEE Computer Society instruction to select specific ACM-taxonomy keywords (minimum three recommended), the following are the candidate concepts to look for in the journal's live controlled list:
+
+1. Algorithms / design and analysis of algorithms.
+2. Discrete mathematics.
+3. Finite fields and modular arithmetic (or the closest available taxonomy wording).
+4. Data structures / hash-based membership (if available as a distinct selectable term).
+5. Algorithmic complexity / complexity analysis (if available as a distinct selectable term).
+
+Select at least three, prioritizing the first three if the controlled list offers them. Use the portal's exact displayed labels rather than copying these working descriptions. The six manuscript Index Terms remain unchanged. Do not select cryptographic protocols, cryptographic security, or security proofs merely because the work uses modular arithmetic and cites cryptography literature: the manuscript explicitly makes no cryptographic security claim.
+
+## Live submission entry point
+
+The current journal landing page is the IEEE Computer Society Digital Library page for Transactions on Computers: https://www.computer.org/csdl/journal/tc. Its “Submit Manuscript” route is the authoritative route to the active journal submission system. A currently indexed TC submission endpoint is https://ieee.atyponrex.com/journal/tc-cs; verify the redirect and journal identity before entering credentials. No credentials were entered and no draft submission was created during this audit.
+
+The IEEE Computer Society author-guidance page still describes ScholarOne profile fields and notes the migration to the IEEE Author Portal, while IEEE's general publishing workflow says publications use the IEEE Author Portal. Treat the live “Submit Manuscript” route and its current on-screen instructions as authoritative for the actual account and submission workflow. Do not create duplicate accounts or assume that a legacy ScholarOne login is interchangeable with an IEEE Account.
+
+Sources checked 2026-11-28:
+- IEEE Computer Society author guidelines: https://www.computer.org/publications/author-resources
+- IEEE Transactions on Computers journal page: https://www.computer.org/csdl/journal/tc
+- IEEE Article Submission Process: https://journals.ieeeauthorcenter.ieee.org/submit-your-article-for-peer-review/the-ieee-article-submission-process/
+- IEEE publishing workflow: https://open.ieee.org/for-authors/ieee-open-access-author-workflow/

@@ -6,7 +6,8 @@ This addendum records the latest editorial changes and fresh typesetting evidenc
 ## Controlled branch and commit
 - Repository: `jbenavidesj/paper-2-lattice-zk`
 - Review branch: `paper2-12page-review-2026-11-26`
-- Current reviewed commit: `86445873f0a87e8d730ce7fc97c433239069a96d`
+- Manuscript source commit used for the PDF build: `86445873f0a87e8d730ce7fc97c433239069a96d`.
+- Review branch head after supplementary-package validation: `f54b87b23b66dbc326b255bcb55e85e1546dabd0` (subsequent changes were confined to supplementary documentation and workflow files; the manuscript source files were unchanged).
 - The default `main` branch was not modified.
 
 ## Editorial changes in this pass
@@ -21,7 +22,7 @@ This addendum records the latest editorial changes and fresh typesetting evidenc
 - Built commit: `86445873f0a87e8d730ce7fc97c433239069a96d`
 - Artifact ID: `15240367510`
 - PDF: 11 pages, US Letter (612 × 792 pt), 10 pt IEEEtran source.
-- Local PDF SHA-256: `094be3a64a97c99fd92a62fe22acf7f350ff704f0f929a8653d5c153da3b33bf`
+- PDF SHA-256: `e702b466fa471b8db1e14c5ac4fc5ac6006fb290170e34be6d79f1e388c761a2` (recomputed from the PDF extracted from artifact `15240367510`).
 - The PDF was inspected visually on pages 1, 10, and 11. The title, author/affiliation block, abstract, index terms, conclusion, and bibliography are present; no clipping or overlap was observed.
 - The first bibliography entry appears at the end of page 10 and the remaining entries continue on page 11. This is a column/page-flow observation, not a missing-reference defect.
 - The second-pass log contains no Overfull boxes and no unresolved citation/reference warnings. It retains three Underfull spacing warnings (one hbox and two vbox warnings); these are non-fatal and did not cause visible clipping in the inspected pages.
@@ -54,6 +55,20 @@ A full-page visual pass was completed on all 11 pages of the PDF from run `46088
 - All 11 pages render. No blank, rotated, clipped, overlapping, or visibly corrupted page was found.
 - The second-pass LaTeX log has no unresolved citations/references and no Overfull box warnings. It retains three non-fatal Underfull spacing warnings: one hbox (badness 5533) and two vbox warnings (badness 10000 and 1092). No visible defect corresponding to these warnings was found in the visual pass.
 - Fonts reported by `pdffonts` are embedded and subsetted.
-- PDF SHA-256: `46d90eacf63b5cd2ba87dca2a543d2358bc8c8009fba6bc9c9108c8b920689b3`.
+- PDF SHA-256 independently rechecked against artifact `15240367510`: `e702b466fa471b8db1e14c5ac4fc5ac6006fb290170e34be6d79f1e388c761a2`. This replaces the earlier hash recorded in this addendum, which did not match the downloaded artifact bytes.
 
 This closes the full-PDF layout/readability pass for the current build. It does not replace the remaining author-metadata, live journal-portal, and submission-package checks listed above, nor does visual inspection constitute a new independent mathematical or third-party scientific review.
+
+
+## Supplementary package and final cross-file reconciliation (2026-11-28)
+
+- Supplementary workflow run [46091061447](https://github.com/jbenavidesj/paper-2-lattice-zk/actions/runs/46091061447): SUCCESS on review branch commit `f54b87b23b66dbc326b255bcb55e85e1546dabd0`.
+- Unit tests: PASS. Canonical experiment regeneration: 112 rows. Record-level reconciliation: PASS for all 112 identities and all compared fields, with numerical tolerance for H2. Support-count ledger reconciliation: PASS for both support counts across all 112 records.
+- Downloaded and independently inspected the nested supplementary archive: ZIP integrity PASS; 11 expected files; canonical CSV, regenerated CSV, and support-count ledger each contain 112 rows with identical record keys; no field mismatches were found. The 56 intentionally blank support-count cells in the canonical CSV remain blank and are supplemented by the separate ledger.
+- Supplementary archive SHA-256: `5abcfb13122cb3ce3125f4de139ff4a9e7c798a886b54bbbe21513785f32d7b6`.
+- The supplementary archive excludes the manuscript PDF and LaTeX source, as documented in its README; the manuscript remains a separate submission file.
+- A repository compare between the PDF build commit and the validated supplementary branch head showed changes only to the supplementary workflow, supplementary README, and this status addendum. The manuscript source files were unchanged after the PDF build.
+
+## Remaining before submission
+
+The PDF and supplementary data package now have successful build/reconciliation evidence. Submission is still not authorized or declared ready. Remaining items are author-side metadata and corresponding-author contact verification, current live journal-portal requirements, required/optional disclosures and cover letter decisions, final source-file assembly, and the actual portal preflight. No submission has been made.

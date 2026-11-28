@@ -56,7 +56,25 @@ jobs:
               "STAR", "CONVENTIONAL", "HYBRID_A", "HYBRID_B"
           }
           assert all(r["validation"] == "DIRECT_IMAGE_MATCH" for r in rows)
-          print("CANONICAL CSV CHECK: PASS (112 unique pair/configuration rows)")
+          reproduced = list(csv.DictReader(
+              Path("experiment_data_reproduced.csv").open(newline="")
+          ))
+          assert len(reproduced) == 112, len(reproduced)
+          keys = ("pair", "message_1", "message_2", "configuration",
+                  "M", "Q", "S", "mu_max", "H2", "validation")
+          canonical_by_key = {(r["pair"], r["configuration"]): r for r in rows}
+          reproduced_by_key = {
+              (r["pair"], r["configuration"]): r for r in reproduced
+          }
+          assert canonical_by_key.keys() == reproduced_by_key.keys()
+          for key, expected in canonical_by_key.items():
+              actual = reproduced_by_key[key]
+              for field in keys:
+                  if field == "H2":
+                      assert abs(float(expected[field]) - float(actual[field])) < 1e-12, (key, field)
+                  else:
+                      assert expected[field] == actual[field], (key, field, expected[field], actual[field])
+          print("CANONICAL DATA RECONCILIATION: PASS (112 rows, record-by-record)")
           PY
 
       - name: Assemble supplementary archive

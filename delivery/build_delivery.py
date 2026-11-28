@@ -64,13 +64,16 @@ story=[Paragraph("Supplementary Material and Appendices",styles["CenteredTitle"]
        Paragraph("C. Validation and interpretation",styles["Heading1"]),
        Paragraph("The canonical data contains 112 rows, each marked DIRECT_IMAGE_MATCH. The exact comparison is a reproducibility and implementation-consistency check for this finite instance. It is not independent third-party replication, a cryptographic security proof, or a runtime/memory benchmark. The manuscript reports factorial contrasts across 28 paired message comparisons, not 112 independent observations. Holm-adjusted p-values are 0.087973, 0.087973, and 0.089627; none is significant at the 5% family-wise level.",styles["BodyText"]),
        Paragraph("D. Canonical experimental data (all rows)",styles["Heading1"]),
-       Paragraph("The following table reproduces the canonical CSV records. Long numeric values are shown as stored in the source CSV.",styles["Small"])]
+       Paragraph("All 112 records are included. For legibility, H2 is rounded to six decimal places and the validation flag is abbreviated as PASS; the exact unrounded values and DIRECT_IMAGE_MATCH flags are preserved in the accompanying reproducibility CSV.",styles["Small"])]
 with canonical.open(newline="") as f:
     rows=list(csv.reader(f))
 header=rows[0]
 table_data=[[Paragraph(str(x),styles["Small"]) for x in header]]
 for row in rows[1:]:
-    table_data.append([Paragraph(str(x),styles["Small"]) for x in row])
+    display_row=list(row)
+    display_row[header.index("H2")]=("" if not display_row[header.index("H2")] else f"{float(display_row[header.index('H2')]):.6f}")
+    display_row[header.index("validation")]="PASS" if display_row[header.index("validation")]=="DIRECT_IMAGE_MATCH" else display_row[header.index("validation")]
+    table_data.append([Paragraph(str(x),styles["Small"]) for x in display_row])
 col_widths=[.42*inch,.52*inch,.52*inch,.95*inch,1.15*inch,.70*inch,.95*inch,.42*inch,.75*inch,.72*inch,.65*inch,.65*inch,1.10*inch]
 t=Table(table_data,colWidths=col_widths,repeatRows=1)
 t.setStyle(TableStyle([("BACKGROUND",(0,0),(-1,0),colors.HexColor("#e8edf3")),("GRID",(0,0),(-1,-1),.25,colors.grey),("VALIGN",(0,0),(-1,-1),"TOP"),("LEFTPADDING",(0,0),(-1,-1),2),("RIGHTPADDING",(0,0),(-1,-1),2),("TOPPADDING",(0,0),(-1,-1),2),("BOTTOMPADDING",(0,0),(-1,-1),2)]))

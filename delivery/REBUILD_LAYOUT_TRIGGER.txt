@@ -1,0 +1,1 @@
+Rebuild supplementary PDF after landscape table readability adjustment.

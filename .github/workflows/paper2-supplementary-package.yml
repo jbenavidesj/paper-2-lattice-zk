@@ -61,7 +61,8 @@ jobs:
           ))
           assert len(reproduced) == 112, len(reproduced)
           keys = ("pair", "message_1", "message_2", "configuration",
-                  "M", "Q", "S", "mu_max", "H2", "validation")
+                  "parameters", "M", "Q", "S", "mu_max", "H2",
+                  "support1", "support2", "validation")
           canonical_by_key = {(r["pair"], r["configuration"]): r for r in rows}
           reproduced_by_key = {
               (r["pair"], r["configuration"]): r for r in reproduced
@@ -74,7 +75,21 @@ jobs:
                       assert abs(float(expected[field]) - float(actual[field])) < 1e-12, (key, field)
                   else:
                       assert expected[field] == actual[field], (key, field, expected[field], actual[field])
-          print("CANONICAL DATA RECONCILIATION: PASS (112 rows, record-by-record)")
+          ledger_path = Path("Paper2-ADCE/validation/experiment_support_counts_2026-11-26.csv")
+          ledger = list(csv.DictReader(ledger_path.open(newline="")))
+          assert len(ledger) == 112, len(ledger)
+          for entry in ledger:
+              key = (entry["pair"], entry["configuration"])
+              assert key in reproduced_by_key, key
+              actual = reproduced_by_key[key]
+              assert int(entry["support1"]) == int(float(actual["support1"])), (key, "support1")
+              assert int(entry["support2"]) == int(float(actual["support2"])), (key, "support2")
+              canonical = canonical_by_key[key]
+              for field in ("support1", "support2"):
+                  if canonical[field] != "":
+                      assert int(float(canonical[field])) == int(float(actual[field])), (key, field)
+          print("CANONICAL DATA RECONCILIATION: PASS (112 rows, all fields)")
+          print("SUPPORT LEDGER RECONCILIATION: PASS (112 rows, both support counts)")
           PY
 
       - name: Assemble supplementary archive

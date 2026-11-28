@@ -41,3 +41,19 @@ This addendum does **not** declare the paper ready for submission. Complete a fi
 - perform one final full-PDF read-through, beyond the page-level layout checks recorded above.
 
 The dated preflight and consistency-audit files remain historical records. Their earlier page counts and pending-check lists are superseded where this addendum records later successful evidence.
+
+
+## Full-PDF editorial and visual pass (2026-11-28)
+
+A full-page visual pass was completed on all 11 pages of the PDF from run `46088994044`, together with a page-by-page text extraction review.
+
+- Page count, Letter page size, title, author block, abstract, index terms, section sequence, algorithm, four tables, displayed equations, conclusion, and 12-entry bibliography were checked.
+- The algorithm on page 5 has distinct, correctly displayed `end if` and `return` lines.
+- Tables I–IV are present, legible at page scale, and not clipped. Table II's compact heading and column labels remain readable.
+- The conclusion begins on page 10; the bibliography begins on page 10 and continues on page 11. The partial use of page 11 is not a missing-content or overflow defect.
+- All 11 pages render. No blank, rotated, clipped, overlapping, or visibly corrupted page was found.
+- The second-pass LaTeX log has no unresolved citations/references and no Overfull box warnings. It retains three non-fatal Underfull spacing warnings: one hbox (badness 5533) and two vbox warnings (badness 10000 and 1092). No visible defect corresponding to these warnings was found in the visual pass.
+- Fonts reported by `pdffonts` are embedded and subsetted.
+- PDF SHA-256: `46d90eacf63b5cd2ba87dca2a543d2358bc8c8009fba6bc9c9108c8b920689b3`.
+
+This closes the full-PDF layout/readability pass for the current build. It does not replace the remaining author-metadata, live journal-portal, and submission-package checks listed above, nor does visual inspection constitute a new independent mathematical or third-party scientific review.

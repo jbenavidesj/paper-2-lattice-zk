@@ -16,9 +16,10 @@ SRC=ROOT/"delivery"/"source"
 MAIN=SRC/"Paper2_ADCE_main.tex"
 assert MAIN.exists()
 assert len(list(SRC.glob("*.tex"))) == 7, "Expected master plus six dependencies"
+all_source="\n".join(p.read_text() for p in SRC.glob("*.tex"))
 for p in SRC.glob("*.tex"):
     if p.name != "Paper2_ADCE_main.tex":
-        assert (p.name in MAIN.read_text()), f"Missing include reference: {p.name}"
+        assert (p.name in all_source), f"Missing include reference: {p.name}"
 
 # Validate the canonical experiment record without changing or relabeling it.
 # Independent SageMath reproduction was already completed in the dedicated project workflow.

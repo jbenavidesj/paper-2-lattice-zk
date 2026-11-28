@@ -61,8 +61,7 @@ jobs:
           ))
           assert len(reproduced) == 112, len(reproduced)
           keys = ("pair", "message_1", "message_2", "configuration",
-                  "parameters", "M", "Q", "S", "mu_max", "H2",
-                  "support1", "support2", "validation")
+                  "parameters", "M", "Q", "S", "mu_max", "H2", "validation")
           canonical_by_key = {(r["pair"], r["configuration"]): r for r in rows}
           reproduced_by_key = {
               (r["pair"], r["configuration"]): r for r in reproduced

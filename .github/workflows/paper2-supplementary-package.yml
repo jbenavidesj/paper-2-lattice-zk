@@ -1,0 +1,89 @@
+name: Paper 2 supplementary reproducibility package
+
+on:
+  push:
+    branches: ["paper2-12page-review-2026-11-26"]
+    paths:
+      - ".github/workflows/paper2-supplementary-package.yml"
+      - "Paper2-ADCE/supplementary/**"
+      - "Paper2-ADCE/experiments/**"
+      - "Paper2-ADCE/model/**"
+      - "Paper2-ADCE/algorithms/**"
+      - "Paper2-ADCE/tests/**"
+      - "Paper2-ADCE/validation/experiment_support_counts_2026-11-26.csv"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Validate and package supplementary materials
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out review branch
+        uses: actions/checkout@v4
+        with:
+          ref: paper2-12page-review-2026-11-26
+
+      - name: Set up SageMath
+        uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-name: sage
+          create-args: >-
+            sage=10.6
+            python=3.11
+          cache-environment: true
+
+      - name: Run unit tests
+        shell: bash -el {0}
+        run: sage Paper2-ADCE/tests/unit_tests.sage
+
+      - name: Reproduce canonical experiment data
+        shell: bash -el {0}
+        run: |
+          set -euo pipefail
+          sage Paper2-ADCE/experiments/run_experiments.sage
+          python - <<'PY'
+          import csv
+          from pathlib import Path
+          p = Path("Paper2-ADCE/experiments/experiment_data.csv")
+          rows = list(csv.DictReader(p.open(newline="")))
+          assert len(rows) == 112, len(rows)
+          assert len({(r["pair"], r["configuration"]) for r in rows}) == 112
+          assert {r["configuration"] for r in rows} == {
+              "STAR", "CONVENTIONAL", "HYBRID_A", "HYBRID_B"
+          }
+          assert all(r["validation"] == "DIRECT_IMAGE_MATCH" for r in rows)
+          print("CANONICAL CSV CHECK: PASS (112 unique pair/configuration rows)")
+          PY
+
+      - name: Assemble supplementary archive
+        shell: bash -el {0}
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          zip -r dist/Paper2-ADCE-supplementary.zip \
+            Paper2-ADCE/supplementary/README.md \
+            Paper2-ADCE/experiments/experiment_data.csv \
+            Paper2-ADCE/experiments/run_experiments.sage \
+            Paper2-ADCE/experiments/sagecell_full_validation.sage \
+            Paper2-ADCE/model/matrices.sage \
+            Paper2-ADCE/model/scalar_openings.sage \
+            Paper2-ADCE/algorithms/image_aggregation.sage \
+            Paper2-ADCE/algorithms/direct_enumeration.sage \
+            Paper2-ADCE/tests/unit_tests.sage \
+            Paper2-ADCE/validation/experiment_support_counts_2026-11-26.csv
+          sha256sum dist/Paper2-ADCE-supplementary.zip | tee dist/SHA256SUMS.txt
+          unzip -l dist/Paper2-ADCE-supplementary.zip
+
+      - name: Upload validated supplementary package
+        uses: actions/upload-artifact@v4
+        with:
+          name: paper2-adce-supplementary-${{ github.sha }}
+          path: |
+            dist/Paper2-ADCE-supplementary.zip
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 90

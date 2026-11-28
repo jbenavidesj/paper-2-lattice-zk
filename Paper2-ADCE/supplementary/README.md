@@ -26,7 +26,7 @@ sage Paper2-ADCE/tests/unit_tests.sage
 sage Paper2-ADCE/experiments/run_experiments.sage
 ```
 
-The runner writes `experiment_data_reproduced.csv` to the repository root. The packaging workflow checks its 112 records against the canonical dataset, including parameter tuples and all populated canonical support counts. It also checks every support-count ledger entry against the regenerated support sizes before assembling the archive.
+The runner writes `experiment_data_reproduced.csv` to the repository root. The packaging workflow checks all 112 records against the canonical dataset, including parameter tuples, integer statistics, validation labels, and support counts (with a numerical tolerance for H2). It also checks every support-count ledger entry against the regenerated support sizes before assembling the archive.
 
 ### SageMathCell batch reproduction
 

@@ -1,0 +1,1897 @@
+% Main IEEEtran manuscript for Paper 2.
+% Compile from this directory with:
+%   pdflatex Paper2_ADCE_main.tex
+%   pdflatex Paper2_ADCE_main.tex
+%
+% Author metadata follows the approved format used in Paper 1.
+
+\documentclass[journal]{IEEEtran}
+
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{cite}
+\usepackage{url}
+
+\title{Direct Enumeration of Compatible Modular Differences under Finite-Support Conditions}
+
+% Independent-researcher affiliation; no institutional affiliation is implied.
+\author{Juan Benavides J.\\
+\textit{Independent Researcher --- Cryptography \& Cybersecurity}}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+This paper studies weighted compatibility statistics for pairs of
+integer difference vectors subject to a modular linear constraint.
+It presents a direct enumeration procedure that solves the compatibility
+equation in one channel and tests the resulting centered representative
+against the finite support of the other channel. We establish sufficient
+conditions under which this procedure agrees exactly with aggregation
+by modular image classes. In particular, invertible channel maps and a
+support-width condition ensure unique recovery of the original integer
+vectors from their modular representatives. The direct procedure avoids
+constructing intermediate image-class summaries and uses a hash-based
+membership test. We analyze its expected matching cost and auxiliary
+storage after matrix inverses have been precomputed. A finite experiment
+exhausts all message pairs in a fixed instance across four configurations,
+producing 112 evaluations. The two computational methods agree on every
+record. The comparisons are descriptive, and no factorial effect remains
+statistically significant after Holm correction. The results do not
+establish cryptographic security or universal performance superiority.
+\end{abstract}
+
+\begin{IEEEkeywords}
+modular arithmetic, finite supports, compatible differences,
+collision entropy, direct enumeration, image aggregation.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\label{sec:introduction}
+
+Modular compatibility problems arise when two finite collections of
+integer difference vectors must satisfy a linear relation over a
+finite field. A direct evaluation may enumerate candidate pairs, while
+an alternative groups vectors by their modular images and aggregates
+the corresponding multiplicities. The latter can reduce repeated
+matching work, but it introduces intermediate image-class summaries
+and requires care when distinct integer vectors can share a modular
+image.
+
+This paper formulates weighted statistics for such compatible pairs
+and studies when the two computational formulations agree exactly.
+The central finite-support condition is simple: when the channel
+matrices are invertible over $\mathbb F_q$ and each difference support
+lies in $[-2R,2R]^d$, the inequality $4R<q$ guarantees injectivity
+of reduction modulo $q$ on that support and exact recovery by centered
+lifting. Under these conditions, the single-candidate direct implementation
+and modular image aggregation count the same supported pairs with
+the same multiplicities.
+
+The direct procedure solves the compatibility equation for one
+channel, centered-lifts the modular candidate, and checks membership
+in the other channel's integer support. It stores the larger support
+in a hash table and traverses the smaller support. Its purpose is not
+to claim an asymptotic improvement over image aggregation; rather, it
+provides an explicit matching formulation that avoids constructing
+intermediate image-class summaries.
+
+The paper makes three contributions. First, it defines weighted
+compatibility statistics, including total mass, squared-weight mass,
+support-pair count, maximum compatible weight, and collision entropy.
+Second, it establishes sufficient injectivity and centered-recovery
+conditions and proves that the single-candidate direct implementation
+agrees with image-class aggregation under those conditions. Third, it evaluates the methods on a fixed instance with
+$q=17$, $R=2$, eight three-bit messages, all 28 unordered message
+pairs, and four ordered configurations. The 112 records agree across
+the two implementations. The observed configuration differences are
+reported as finite-instance descriptive results; none of the three
+factorial effects remains statistically significant after Holm
+correction at the 5\% family-wise level.
+
+\subsection{Representation Functions, Additive Energy, and Finite-Field Solution Counts}
+
+The total compatible mass $M$ is a weighted representation
+function for the fixed target $\tau$, while $S$ is the corresponding
+unweighted count of compatible integer pairs. In particular,
+Zhuang, Cheng, and Wen study counts of representations in prime
+finite fields and, more generally, solution counts for linear
+equations over subsets of finite fields~\cite{zhuang2022}. Their
+framework is a close antecedent for the unweighted finite-field
+solution-counting aspect of our statistic $S$. Reis gives exact counts for a different structured class of
+linearized-polynomial equations over finite-field extensions
+~\cite{reis2020}. Bagshaw and Shparlinski study energy bounds and
+bilinear forms in function fields~\cite{bagshaw2022}.
+
+The present paper does not claim that representation functions,
+finite-field solution counting, or additive energy are new. Its
+formulation instead starts from two separately weighted integer
+difference histograms, applies distinct invertible channel matrices,
+and imposes a fixed modular target. The finite-support hypothesis
+allows a centered lift to recover the original integer difference
+vectors, so that a direct hash-based enumeration can be compared
+exactly with image-class aggregation. The equivalence statement is
+a bijective consequence of injectivity and exact recovery; the
+paper's contribution must therefore be assessed as this specific
+weighted bounded-integer formulation and its explicit conditions,
+not as a new general counting principle.
+
+Related work on sparse convolution also studies stability under
+sparsity assumptions~\cite{walk2017}. Its focus is
+on norm stability for convolution on torsion-free discrete Abelian
+groups, rather than the bounded-support modular lifting equivalence
+proved here.
+\subsection{Relation to Sparse Convolution and Additive Combinatorics}
+
+The compatibility equation is related to convolution and sumset
+problems, where one studies representations of a target as a sum of
+elements drawn from two finite supports. A substantial literature
+develops output-sensitive algorithms for sparse nonnegative and
+general convolution; representative results include deterministic
+and randomized near-linear-time algorithms and later improvements
+based on the large sieve~\cite{bringmann2022,jin2026}. Those works
+address broader convolution-computation problems, whereas the
+present paper studies a fixed-target weighted compatibility join
+with channel-specific invertible linear maps and an exact
+finite-support recovery condition. We therefore do not claim a new
+general sparse-convolution algorithm.
+
+The use of entropy to study additive structure also has established
+precedents. Ruzsa developed explicit connections between sumset
+cardinality inequalities and entropy inequalities~\cite{ruzsa2009};
+Green, Manners, and Tao develop this entropic viewpoint further
+in additive combinatorics~\cite{green2024}. These works provide
+context rather than an identity with the order-two statistic used here.
+Here, the order-two entropy is used as a descriptive statistic of
+the normalized weights on the compatible-pair set; it is not
+presented as a new entropy concept or as a cryptographic security
+measure.
+
+\subsection{Problem Scope and Research Questions}
+
+The problem considered here is a fixed-target compatibility join.
+Let \(\mathcal V_1,\mathcal V_2\subset\mathbb Z^d\) be finite
+supports with positive integer multiplicity functions
+\(\nu_1,\nu_2\), let \(K_1,K_2\in\mathbb F_q^{d\times d}\),
+and fix \(\tau\in\mathbb F_q^d\). The compatible
+integer-pair set is
+\[
+\mathcal P_\tau=
+\{(v,w)\in\mathcal V_1\times\mathcal V_2:
+K_1v+K_2w=\tau\pmod q\}.
+\]
+The computational question is whether the weighted statistics of
+\(\mathcal P_\tau\) can be obtained either by grouping each support
+according to its modular image or by enumerating supported
+representatives directly, and which hypotheses make a one-candidate
+inverse-and-lift test exact.
+
+This question has three distinct parts. The first is algebraic:
+image classes partition the compatible-pair set, so classwise
+factorization gives exact aggregation identities without requiring
+injectivity. The second is representational: invertibility of the
+channel maps and a support-width condition ensure that a modular
+candidate identifies one and only one integer representative.
+The third is algorithmic: once this unique representative is
+available, a hash membership test implements the fixed-target join
+without materializing all image-class summaries. Keeping these
+parts separate is essential; the algebraic identities do not depend
+on the stronger hypotheses needed by the direct recovery procedure.
+
+The evaluation is deliberately narrower than a general algorithmic
+benchmark. It fixes the matrices, prime, integration parameter,
+message set, and four configurations specified in Section~II, and
+exhausts all unordered message pairs for that instance. The
+experiment therefore checks exact agreement and describes the
+resulting statistics for this construction. It does not estimate
+average-case behavior over randomly sampled matrices, establish
+asymptotic superiority over alternative joins, or demonstrate
+cryptographic security. These questions require different
+experiments or proofs and are outside the present claim.
+
+The remainder of the paper is organized as follows. Section~II
+introduces the system model and scalar openings. Section~III defines
+the compatible statistics and image-class aggregation. Section~IV
+presents the direct enumeration algorithm and its complexity.
+Section~V reports the experimental evaluation. Section~VI proves
+the equivalence conditions and documents the computational validation.
+
+% Section II — System Model and Preliminaries
+\section{System Model and Preliminaries}
+\label{sec:system-model}
+
+We work over the finite field $\mathbb F_q$, where $q$ is an odd
+prime, and write $\operatorname{lift}_q$ for the centered
+representative map
+\[
+\operatorname{lift}_q(a)=
+((a+\lfloor q/2\rfloor)\bmod q)-\lfloor q/2\rfloor.
+\]
+For an integration parameter $R\geq 0$, let
+$D_R=\{-R,-R+1,\ldots,R\}$. The experimental instance studied in
+this paper fixes $q=17$ and $R=2$.
+
+\subsection{Messages and Linear Transformations}
+
+The public message space in the canonical experiment is
+$\mathcal M=\{0,1\}^3$. We enumerate its eight elements in
+lexicographic order and consider all unordered pairs
+$(m,m')\in\mathcal M^2$ with $m\ne m'$.
+
+Two linear transformations determine the scalar parameters:
+\[
+T_*=\begin{pmatrix}-1&0&1\\1&-1&1\end{pmatrix},
+\qquad
+T_c=\begin{pmatrix}1&0&1\\0&1&2\end{pmatrix}.
+\]
+For a message $m$, the parameter vector associated with a
+transformation $T$ is $p(m;T)=Tm\pmod q$, represented by its
+integer coordinates. We study four ordered configurations:
+\[
+\begin{aligned}
+\mathrm{STAR}&=(T_*,T_*),&
+\mathrm{CONVENTIONAL}&=(T_c,T_c),\\
+\mathrm{HYBRID\_A}&=(T_*,T_c),&
+\mathrm{HYBRID\_B}&=(T_c,T_*).
+\end{aligned}
+\]
+The order matters: the first transformation is associated with
+the first matrix channel and the second with the second channel.
+
+\subsection{Scalar Openings}
+
+For a scalar parameter $t\in\mathbb F_q$, an opening is a
+four-coordinate integer vector
+\[
+z=(v_1,s_1,v_2,s_2)\in D_R^4.
+\]
+Define
+\begin{align*}
+u_2&=\operatorname{lift}_q(-(v_2+s_2)),\\
+u_1&=\operatorname{lift}_q(-(v_1+s_1-t)+(v_2+s_2)).
+\end{align*}
+The valid opening set is
+\[
+\mathcal O_t=\{z\in D_R^4:u_1,u_2\in D_R\}.
+\]
+All differences below are formed in the original four integer
+coordinates. In particular, the model does not replace $z$ by
+the two-coordinate vector $(u_1,u_2)$.
+
+For two scalar parameters $t,t'$, the difference multiplicity
+of $d\in\mathbb Z^4$ is
+\[
+\nu_{t,t'}(d)=
+\#\{(z,z')\in\mathcal O_t\times\mathcal O_{t'}:
+z-z'=d\}.
+\]
+Its support is contained in $[-2R,2R]^4\cap\mathbb Z^4$.
+
+Equivalently, the multiplicity can be written using indicator
+functions as
+\[
+\nu_{t,t'}(d)=
+\sum_{z\in D_R^4}
+\mathbf 1_{\mathcal O_t}(z)
+\mathbf 1_{\mathcal O_{t'}}(z-d),
+\]
+where the indicator is understood to be zero outside $D_R^4$.
+This representation gives two immediate consistency identities:
+\[
+\sum_{d\in\mathbb Z^4}\nu_{t,t'}(d)
+=|\mathcal O_t|\,|\mathcal O_{t'}|,
+\qquad
+\nu_{t,t'}(d)=\nu_{t',t}(-d).
+\]
+The first identity counts every ordered pair of valid openings
+exactly once, through its difference; the second follows by
+exchanging the two openings. Both identities hold independently
+of the matrix maps applied to the differences.
+
+The function $\nu_{t,t'}$ is a discrete cross-correlation of the
+indicator functions of the two opening sets. It records, for each
+integer displacement $d$, how many openings in $\mathcal O_t$
+are paired with an opening in $\mathcal O_{t'}$ at displacement
+$d$. This viewpoint makes the support and normalization properties
+transparent. Every difference coordinate lies between $-2R$ and
+$2R$, so
+\begin{align*}
+\operatorname{supp}(\nu_{t,t'})
+&\subseteq [-2R,2R]^4\cap\mathbb Z^4,\\
+|\operatorname{supp}(\nu_{t,t'})|&\leq(4R+1)^4.
+\end{align*}
+Moreover, for each fixed $d$, every admissible $z$ determines at
+most one partner $z'=z-d$. The same argument with the roles
+reversed gives
+\[
+0\leq\nu_{t,t'}(d)
+\leq\min\{|\mathcal O_t|,|\mathcal O_{t'}|\}.
+\]
+These are support-level bounds; they do not assume that the
+subsequent modular maps are injective.
+
+The distinction between the four-dimensional difference vector
+and the auxiliary residues $(u_1,u_2)$ is important here. The
+latter determine whether an opening is valid, but they do not
+replace the original opening coordinates in the cross-correlation.
+Consequently, the histogram is formed before applying $K_i$ and
+retains the full integer displacement information needed by the
+finite-support arguments in Section~VI.
+\subsection{Matrix Channels and Target}
+
+The two matrix channels use the fixed matrices
+\[
+K_1=\begin{pmatrix}
+4&1&1&6\\13&11&13&2\\15&6&6&14\\0&7&6&5
+\end{pmatrix},\quad
+K_2=\begin{pmatrix}
+16&9&6&9\\10&12&12&0\\11&15&14&6\\8&4&13&13
+\end{pmatrix},
+\]
+and the message map
+\[
+H=\begin{pmatrix}
+13&16&15\\0&13&3\\9&3&2\\3&6&10
+\end{pmatrix}.
+\]
+All matrix operations involving messages and residues are over
+$\mathbb F_{17}$. The target associated with an ordered
+difference of messages is
+\[
+\tau(m,m')=-H(m-m')\pmod {17}\in\mathbb F_{17}^4.
+\]
+The sign in this definition is fixed throughout the paper.
+
+For a configuration $(T_1,T_2)$ and a message pair $(m,m')$,
+write $p_1=p(m;T_1)$, $p'_1=p(m';T_1)$,
+$p_2=p(m;T_2)$, and $p'_2=p(m';T_2)$.
+The first channel uses the first coordinate of $p_1,p'_1$,
+and the second channel uses the second coordinate of
+$p_2,p'_2$. Their difference histograms are therefore
+\[
+\nu_1=\nu_{(p_1)_1,(p'_1)_1},\qquad
+\nu_2=\nu_{(p_2)_2,(p'_2)_2}.
+\]
+This convention fixes the parameter-to-channel assignment used
+in the algorithms and in the canonical data.
+
+% Section III — Compatible Difference Statistics
+\section{Compatible Difference Statistics}
+\label{sec:compatible-statistics}
+
+Fix a message pair, a configuration, and the corresponding
+difference histograms $\nu_1,\nu_2$ from
+Section~\ref{sec:system-model}. Their supports are finite subsets
+of $\mathbb Z^4$. Compatibility is imposed by the modular equation
+\[
+K_1v+K_2w=\tau\pmod q.
+\]
+The compatible set is
+\[
+\begin{aligned}
+\mathcal P(\tau)=\{(v,w):{}&
+\nu_1(v)>0,\;\nu_2(w)>0,\\
+&K_1v+K_2w=\tau\pmod q\}.
+\end{aligned}
+\]
+
+\subsection{Weighted Compatibility Statistics}
+
+For each compatible pair, define its weight
+$\omega(v,w)=\nu_1(v)\nu_2(w)$. We use four aggregate statistics:
+\[
+M=\sum_{(v,w)\in\mathcal P(\tau)}\omega(v,w),\qquad
+Q=\sum_{(v,w)\in\mathcal P(\tau)}\omega(v,w)^2,
+\]
+\[
+S=|\mathcal P(\tau)|,\qquad
+\mu_{\max}=
+\max_{(v,w)\in\mathcal P(\tau)}\omega(v,w).
+\]
+If the compatible set is empty, we set
+$M=Q=S=\mu_{\max}=0$. For a nonempty compatible set,
+all weights are positive and we define the collision entropy
+\[
+H_2=\log_2\left(\frac{M^2}{Q}\right).
+\]
+Equivalently, the effective number of compatible contributions is
+\[
+N_{\mathrm{eff}}=\frac{M^2}{Q}=2^{H_2}.
+\]
+When the compatible set is empty, $H_2$ and $N_{\mathrm{eff}}$
+are left undefined.
+
+The normalized weights
+$p(v,w)=\omega(v,w)/M$ form a probability distribution
+on $\mathcal P(\tau)$ whenever $M>0$. Consequently,
+\[
+H_2=-\log_2\left(
+\sum_{(v,w)\in\mathcal P(\tau)}p(v,w)^2
+\right).
+\]
+Thus $H_2$ is the order-two Rényi entropy (collision entropy) of the normalized
+compatible-pair weights, while $N_{\mathrm{eff}}$ is their
+inverse collision probability~\cite{renyi1961}.
+
+There are two levels of counting in these definitions. The
+statistic $S$ counts distinct supported difference-vector pairs
+$(v,w)$ satisfying the modular constraint. By contrast, $M$
+weights each such pair by the number of opening-pair realizations
+represented by $v$ in the first channel and by $w$ in the second
+channel. Thus $M$ is the total mass after multiplicities have been
+attached, whereas $S$ is an unweighted support count. In general,
+neither quantity can be substituted for the other.
+
+More explicitly, when $\nu_1(v)$ and $\nu_2(w)$ arise from the
+opening-difference construction in Section~II, the product
+$\nu_1(v)\nu_2(w)$ counts the Cartesian combinations of the two
+opening pairs that produce the difference pair $(v,w)$. Summing
+these products over $\mathcal P(\tau)$ therefore counts all such
+combinations whose transformed differences meet the target
+constraint. The squared-weight sum $Q$ has a different role: it
+measures concentration of this mass and is the denominator in the
+collision probability. It is not itself a count of opening
+quadruples.
+
+This distinction explains why the entropy statistic is calculated
+from the normalized pair weights rather than from $S$ alone.
+Two compatible sets can have the same number of supported pairs
+but different multiplicity profiles, and hence different values
+of $Q$, $N_{\mathrm{eff}}$, and $H_2$. Conversely, a larger $S$
+does not necessarily imply a larger effective count if a small
+number of pairs carry a disproportionate share of the total mass.
+
+\subsection{Image-Class Aggregation}
+
+For channel $i\in\{1,2\}$, let $K_i$ act on the support of
+$\nu_i$ modulo $q$. For each image class $a\in\mathbb F_q^4$,
+define
+\[
+A_{0,i}(a)=\sum_{v:K_iv=a}\nu_i(v),\qquad
+A_{1,i}(a)=\sum_{v:K_iv=a}\nu_i(v)^2,
+\]
+\begin{align*}
+A_{2,i}(a)&=\#\{v:\nu_i(v)>0,\ K_iv=a\},\\
+A_{3,i}(a)&=\max_{\substack{v:\nu_i(v)>0\\K_iv=a}}\nu_i(v).
+\end{align*}
+where sums and maxima are taken over supported vectors, and
+the summaries are zero for an unoccupied class.
+For the maximum in the compatible-class formula below, the maximum over an empty set of target-compatible class pairs is defined to be zero, consistently with the empty compatible-set convention.
+
+The image-aggregation computation matches classes $a,b$ for
+which $a+b=\tau$. It obtains
+\[
+M=\sum_{a+b=\tau}A_{0,1}(a)A_{0,2}(b),\qquad
+Q=\sum_{a+b=\tau}A_{1,1}(a)A_{1,2}(b),
+\]
+\begin{align*}
+S&=\sum_{a+b=\tau}A_{2,1}(a)A_{2,2}(b),\\
+\mu_{\max}&=\max_{a+b=\tau}A_{3,1}(a)A_{3,2}(b).
+\end{align*}
+These formulas aggregate all supported integer vectors that
+share a modular image. Section~VI establishes that the aggregation
+identities remain exact even when image classes contain multiple
+representatives. It also gives sufficient conditions under which
+a direct implementation based on a single centered representative
+recovers the same statistics.
+
+\subsection{Interpretation and Basic Bounds}
+
+For a nonempty compatible set, Cauchy--Schwarz gives
+\[
+M^2\leq SQ,
+\]
+and positivity of the weights gives $Q\leq M^2$. Hence
+\[
+1\leq N_{\mathrm{eff}}\leq S,\qquad
+0\leq H_2\leq\log_2 S,\qquad
+\mu_{\max}\leq M.
+\]
+The equality cases sharpen the interpretation of the effective
+count. The lower bound \(N_{\mathrm{eff}}=1\) holds exactly when
+there is only one compatible pair, since all supported pair
+weights are positive. The upper bound \(N_{\mathrm{eff}}=S\)
+holds exactly when all compatible-pair weights are equal, which
+is the equality condition in Cauchy--Schwarz. Thus, for fixed
+\(S\), the effective count measures departure from a uniform
+weight distribution rather than the raw number of compatible
+pairs alone.
+
+The maximum weight provides a complementary concentration
+bound. Since \(\omega(v,w)^2\leq
+\mu_{\max}\omega(v,w)\) for every compatible pair, summing gives
+\(Q\leq\mu_{\max}M\), and therefore
+\[
+N_{\mathrm{eff}}=\frac{M^2}{Q}
+\geq\frac{M}{\mu_{\max}}.
+\]
+This inequality links the total compatible mass to the largest
+single contribution. It is useful as an additional consistency
+check and helps distinguish a large total mass spread over many
+pairs from a mass dominated by a single high-multiplicity pair.
+
+These bounds are useful consistency checks for an implementation.
+The statistics describe the weighted compatibility structure
+for a fixed message pair and configuration; they are not, by
+themselves, a cryptographic security definition or proof.
+
+% Section IV — Mathematical Characterization and Direct Enumeration
+\section{Mathematical Characterization and Direct Enumeration}
+\label{sec:direct-enumeration}
+
+This section presents a single-candidate direct procedure for
+computing the compatible statistics of
+Section~\ref{sec:compatible-statistics}. The classwise aggregation
+identities themselves do not require injectivity; as established
+in Section~\ref{sec:validation}, they remain exact when modular
+image classes contain multiple integer representatives. The
+injectivity and centered-recovery theorems proved there instead
+justify the implementation below, which tests one centered-lift
+candidate per traversed support vector.
+
+\subsection{Finite-Support Condition}
+
+Each difference histogram is supported in
+$[-2R,2R]^4\cap\mathbb Z^4$. Assume that $K_1$ and $K_2$ are
+invertible over $\mathbb F_q$ and that
+\[
+4R<q.
+\]
+Under this sufficient condition, reduction modulo $q$ is
+injective on each difference support, and centered lifting
+recovers every supported coordinate exactly. For the canonical
+instance, $q=17$ and $R=2$, so $4R=8<17$.
+
+\subsection{Direct Matching}
+
+The compatibility equation can be solved for either channel.
+For a supported $v$, the unique modular candidate in the second
+channel is
+\[
+w=K_2^{-1}(\tau-K_1v)\pmod q.
+\]
+For a supported $w$, the corresponding first-channel candidate
+is
+\[
+v=K_1^{-1}(\tau-K_2w)\pmod q.
+\]
+After centered lifting, the candidate is checked against the
+integer support of the other histogram and its multiplicity is
+retrieved. Traversing the smaller support reduces the number of matrix-vector solves; storing the larger support in a hash table uses $O(n_{\max})$ auxiliary storage. This is a time--space tradeoff: storing the smaller support instead would reduce table storage but require traversing the larger support.
+
+\begin{algorithm}[t]
+\caption{Direct compatible-difference enumeration}
+\label{alg:direct-compatible}
+\begin{algorithmic}[1]
+\Require Difference histograms $\nu_1,\nu_2$, invertible
+matrices $K_1,K_2$, target $\tau$, prime $q$
+\Ensure $M,Q,S,\mu_{\max}$
+\State Initialize $M\gets0$, $Q\gets0$, $S\gets0$,
+$\mu_{\max}\gets0$
+\If{$|\operatorname{supp}(\nu_1)|\leq
+|\operatorname{supp}(\nu_2)|$}
+  \State Store $\nu_2$ in a hash table keyed by integer vectors
+  \ForAll{$v\in\operatorname{supp}(\nu_1)$}
+    \State $r\gets K_2^{-1}(\tau-K_1v)\pmod q$
+    \State $w\gets\operatorname{lift}_q(r)$ coordinatewise
+    \If{$w\in\operatorname{supp}(\nu_2)$}
+      \State $\omega\gets\nu_1(v)\nu_2(w)$
+      \State $M\gets M+\omega$; $Q\gets Q+\omega^2$
+      \State $S\gets S+1$; $\mu_{\max}\gets
+      \max(\mu_{\max},\omega)$
+    \EndIf
+  \EndFor
+\Else
+  \State Store $\nu_1$ in a hash table keyed by integer vectors
+  \ForAll{$w\in\operatorname{supp}(\nu_2)$}
+    \State $r\gets K_1^{-1}(\tau-K_2w)\pmod q$
+    \State $v\gets\operatorname{lift}_q(r)$ coordinatewise
+    \If{$v\in\operatorname{supp}(\nu_1)$}
+      \State $\omega\gets\nu_1(v)\nu_2(w)$
+      \State $M\gets M+\omega$; $Q\gets Q+\omega^2$
+      \State $S\gets S+1$; $\mu_{\max}\gets
+      \max(\mu_{\max},\omega)$
+    \EndIf
+  \EndFor
+\EndIf
+\State \Return $(M,Q,S,\mu_{\max})$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Correctness of the Matching Loop}
+
+The loop maintains the following invariant: after processing any
+prefix of the traversed support, the accumulators contain exactly
+the contributions of compatible pairs whose traversed coordinate
+lies in that prefix. Initially the prefix is empty and all four
+accumulators are zero, so the invariant holds.
+
+For each traversed vector, invertibility of the matrix in the
+indexed channel gives exactly one modular solution to the
+compatibility equation. Under the finite-support condition,
+Theorem~2 recovers its unique supported integer representative
+whenever that representative exists. The hash-table membership
+test therefore accepts precisely when the current traversed vector
+belongs to a compatible pair. It cannot accept an unsupported
+representative, and it cannot miss a supported compatible pair.
+
+Moreover, each pair in \(\mathcal P(\tau)\) has exactly one
+coordinate in the traversed support. Since that coordinate is
+visited once and its opposite coordinate is uniquely determined
+by the modular equation, every compatible pair is accumulated
+exactly once. The updates add its weight to \(M\), its squared
+weight to \(Q\), one to \(S\), and compare its weight with
+\(\mu_{\max}\). Thus the invariant is preserved by each iteration.
+At termination the traversed prefix is the full support, so the
+accumulators equal the four direct statistics. This establishes
+the correctness of the matching loop under the stated hypotheses.
+
+The support-membership test is exact because the centered
+representative equals the original integer vector under the
+stated finite-support condition. If the condition does not hold,
+an implementation must retain the original integer
+representatives associated with modular residues rather than
+assuming centered lifting is exact.
+
+\subsection{Implementation Details and Boundary Cases}
+
+The hash table stores one entry for each distinct supported
+integer vector in the indexed histogram, with the corresponding
+histogram multiplicity as its value. The key is the full
+four-coordinate integer vector, not its image under $K_i$.
+Accordingly, the membership query tests equality in the original
+difference support and retrieves the exact multiplicity required
+to form $\omega(v,w)$. This choice is consistent with the
+single-candidate centered-recovery condition: modular arithmetic
+generates a candidate, while the integer support table certifies
+that the candidate is an actual supported vector.
+
+The two branches are symmetric. If the supports have equal
+cardinality, the first branch is selected; either choice traverses
+one support once and stores the other. If either support is empty,
+the smaller-support loop has no iterations, and the initialized
+statistics remain zero. This agrees with the empty-compatible-set
+convention in Section~III. In particular, the entropy is not
+evaluated in this case; for a nonempty result it can be computed
+from the returned accumulators as $H_2=\log_2(M^2/Q)$.
+
+The modular inverses depend only on $K_1,K_2$ and $q$, not on the
+target $\tau$. They can therefore be computed once and reused
+across message pairs and configurations whenever the matrices
+and modulus are unchanged. Each iteration then consists of a
+matrix-vector product and subtraction in $\mathbb F_q$, a
+coordinatewise centered lift, one hash-table lookup, and constant
+many accumulator updates. The lookup returns a stored
+multiplicity; it does not require enumerating the opening pairs
+that contributed to that histogram entry.
+
+\subsection{Complexity}
+
+Let $n_i=|\operatorname{supp}(\nu_i)|$,
+$n_{\min}=\min(n_1,n_2)$, and
+$n_{\max}=\max(n_1,n_2)$. Building a hash table for the larger
+support and traversing the smaller support requires expected
+\[
+O(n_{\max}+d^2n_{\min})
+\]
+time for dense matrix-vector operations in dimension $d$, and
+$O(n_{\max})$ auxiliary storage, under the usual expected-time hash-table
+lookup assumption~\cite[Ch.~11]{clrs2022}. If the two matrix inverses
+are not precomputed, their one-time computation adds $O(d^3)$ field
+operations; thus the full bound is $O(d^3+n_{\max}+d^2n_{\min})$.
+When the matrices are fixed across many targets, the inverse cost is
+amortized and can be excluded from each subsequent matching query.
+For fixed $d$, the matching stage is expected $O(n_1+n_2)$. This is not an asymptotic
+improvement over hash-based image aggregation, which can also
+achieve linear expected matching time after histogram
+construction. The direct procedure instead makes the
+compatibility equation explicit and avoids constructing
+intermediate image-class summaries.
+
+% Revised Section V for Paper 2.
+% Keep Paper2_canonical_tables.tex in the same directory and include this file
+% from the main IEEEtran manuscript with: % Revised Section V for Paper 2.
+% Keep Paper2_canonical_tables.tex in the same directory and include this file
+% from the main IEEEtran manuscript with: % Revised Section V for Paper 2.
+% Keep Paper2_canonical_tables.tex in the same directory and include this file
+% from the main IEEEtran manuscript with: % Revised Section V for Paper 2.
+% Keep Paper2_canonical_tables.tex in the same directory and include this file
+% Section V is inlined in this single-file submission source.
+
+\section{Experimental Evaluation}
+\label{sec:experimental}
+
+\subsection{Experimental Design}
+The experimental evaluation considers the canonical parameter regime $q=17$ and $R=2$ defined in Sections~II--IV. The message set contains the eight binary vectors in $\{0,1\}^3$, and all $\binom{8}{2}=28$ unordered message pairs are evaluated. For each pair, we evaluate the four configurations STAR, CONVENTIONAL, HYBRID\_A, and HYBRID\_B, yielding 112 configuration--pair records.
+
+For each record, the evaluation retains the compatible-pair mass $M$, its squared-weight sum $Q$, the compatible-pair count $S$, the maximum compatible weight $\mu_{\max}$, and the collision entropy
+\begin{equation}
+ H_2=\log_2\!\left(\frac{M^2}{Q}\right).
+ \label{eq:collision-entropy-exp}
+\end{equation}
+All 112 records were cross-checked using direct compatibility enumeration and image aggregation. The two procedures agreed on the reported integer statistics and on the resulting values of $H_2$ for every configuration--pair record. The seven SageMathCell batch exports (four message pairs per batch) were also reconciled record by record against the canonical CSV: all 112 configuration--pair identities, parameter tuples, $M,Q,S,\mu_{\max}$, and $H_2$ values agreed (with $H_2$ compared at the precision recorded in the CSV). Support counts were checked wherever they were populated in the canonical file; counts recovered for pairs 1--14 are preserved separately in the supplemental support-count CSV. The canonical data set, rather than earlier exploratory data, is used throughout this section.
+
+\subsection{Descriptive Results}
+Table~\ref{tab:descriptive} reports the mean, median, sample standard deviation, minimum, and maximum of each statistic over the 28 message pairs. STAR has the largest mean collision entropy, 4.997113 bits, followed by HYBRID\_A (4.899172), HYBRID\_B (4.890102), and CONVENTIONAL (4.777406). The STAR--CONVENTIONAL difference in mean $H_2$ is approximately 0.219707 bits. These are descriptive comparisons over the specified finite experiment; they do not by themselves establish a general or statistically significant advantage.
+
+The dispersion also differs across configurations. STAR has the smallest sample standard deviation of $H_2$ (0.386353 bits), whereas CONVENTIONAL has the largest (0.593685 bits). HYBRID\_A and HYBRID\_B have standard deviations of 0.417215 and 0.558865 bits, respectively. The ranges in Table~\ref{tab:descriptive} show that configuration performance varies across message pairs, which motivates the paired analyses below rather than relying only on aggregate means.
+
+\subsection{Factorial Effects}
+We analyze the two design factors and their interaction using the pair-specific factorial contrasts defined below. Let $h_{00}$, $h_{11}$, $h_{10}$, and $h_{01}$ denote the $H_2$ values for CONVENTIONAL, STAR, HYBRID\_A, and HYBRID\_B, respectively. The pair-specific effects use the standard $2^2$ factorial contrasts. We define
+\begin{align}
+E_1&=\frac{h_{10}+h_{11}-h_{00}-h_{01}}{2},\\
+E_2&=\frac{h_{01}+h_{11}-h_{00}-h_{10}}{2},\\
+E_{12}&=\frac{h_{00}+h_{11}-h_{10}-h_{01}}{2}.
+\end{align}
+The effects are computed separately for each of the 28 message pairs and then summarized across pairs.
+
+Each contrast is a within-pair comparison: all four configuration
+values for a given message pair enter the same contrast before
+averaging across the 28 pairs. The resulting one-sample tests
+therefore use 28 pair-level contrast values (27 degrees of
+freedom), rather than treating the 112 configuration records as
+independent observations. The reported confidence intervals are
+pointwise 95\% intervals for the individual mean contrasts;
+they are not simultaneous intervals. Holm adjustment is applied
+to the family of three two-sided tests and controls the family-wise
+error rate for that family.
+
+An independent numerical audit of the canonical CSV gives
+contrast means $0.114389$, $0.105319$, and $-0.007377$ bits
+for $E_1$, $E_2$, and $E_{12}$, respectively. Their sample
+standard deviations are $0.271693$, $0.242166$, and $0.022172$.
+The corresponding unadjusted two-sided $p$-values are
+$0.034417$, $0.029324$, and $0.089627$; after Holm adjustment
+they are $0.087973$, $0.087973$, and $0.089627$. The 95\%
+pointwise intervals are $[0.009037,0.219740]$,
+$[0.011417,0.199221]$, and $[-0.015975,0.001220]$ bits.
+These recalculations agree with the reported factorial values
+to the displayed precision. Table~\ref{tab:factorial} reports the descriptive distribution, 95\% one-sample $t$ confidence intervals, and Holm-adjusted $p$-values~\cite{holm1979} for the three tests against zero.
+
+The mean effects are positive for both main factors ($E_1=0.114389$ and $E_2=0.105319$ bits), while the mean interaction is small and negative ($E_{12}=-0.007377$ bits). The unadjusted one-sample tests for the two main effects have $p$-values below 0.05, but neither remains below 0.05 after Holm adjustment across the three effect tests (adjusted $p=0.087973$ for each main effect). The interaction is also not significant after adjustment (adjusted $p=0.089627$). Accordingly, the data provide descriptive evidence of positive average main effects in this experiment, but do not support a claim of statistically significant factorial effects at the 5\% family-wise level.
+
+\subsection{Rank Consistency and Pairwise Comparisons}
+Table~\ref{tab:spearman} gives the Spearman rank correlations~\cite{spearman1904} between configurations across the 28 message pairs. All six correlations are positive and range from 0.799 to 0.956; their arithmetic mean is 0.863606. The strongest rank association is between STAR and HYBRID\_B (0.956), followed by CONVENTIONAL and HYBRID\_A (0.947). Thus, although the configurations differ in their entropy values, they tend to order the message pairs similarly.
+
+Table~\ref{tab:rankings} summarizes the pair-specific rankings and pairwise outcomes. STAR has the best mean rank (2.2143), followed by HYBRID\_A (2.3929), HYBRID\_B (2.6071), and CONVENTIONAL (2.7857). STAR is the unique first-ranked configuration in eight pairs; HYBRID\_A and HYBRID\_B are each uniquely first in five pairs, and CONVENTIONAL is uniquely first in two. Eight additional pairs have a tie for first place, giving 20 pairs with a unique first place and eight with a shared first place. Counting shared first places for every tied configuration, STAR appears at the top in 12 pairs, HYBRID\_A in 10, HYBRID\_B in eight, and CONVENTIONAL in six.
+
+A complementary omnibus comparison treats each message pair as a
+matched block and compares the four configuration ranks within
+that block. The Friedman test gives \(\chi^2=3.31818\) with
+\(p=0.34512\); the corresponding Kendall coefficient of
+concordance is \(W=0.03950\). Thus, this omnibus analysis does
+not reject the null hypothesis of equal configuration rank
+distributions at conventional significance levels. The small
+concordance coefficient also indicates that the configuration
+ranking differences are weak relative to the maximum possible
+agreement in this finite design. This result is consistent with
+the Holm-adjusted factorial tests: the observed descriptive
+ordering should not be interpreted as statistically established
+configuration superiority.
+
+In direct pairwise comparisons, STAR has a larger $H_2$ than CONVENTIONAL in 16 of 28 pairs, with no ties; it exceeds HYBRID\_A in 16 pairs, with 11 losses and one tie; and it exceeds HYBRID\_B in 14 pairs, with seven losses and seven ties. These counts describe the direction of pairwise differences and are not, on their own, inferential tests. In particular, the relatively frequent ties between STAR and HYBRID\_B are consistent with their high Spearman correlation.
+
+\subsection{Interpretation and Scope}
+Across the 28-pair experiment, STAR attains the highest mean $H_2$ and the best mean rank. HYBRID\_A is second by mean $H_2$ and mean rank, while the two hybrid configurations exhibit distinct pairwise behavior. Nevertheless, the factorial tests do not reject the zero-effect hypotheses after Holm correction. The rank correlations indicate substantial consistency in how the configurations order message pairs, but do not imply equality of their entropy values.
+
+These findings are restricted to the stated matrices, message set, prime $q=17$, and integration regime $R=2$. They should not be interpreted as a security proof, as a result for other primes or integration regimes, or as evidence of universal superiority of one configuration. The mathematical conditions and algorithmic validation are addressed separately in Section~VI.
+
+\subsection{Limitations of the Evaluation}
+The experiment is an exhaustive evaluation of the specified finite
+message-pair design, not a random sample from a larger population of
+messages, matrices, or parameter regimes. Its inferential summaries
+therefore describe variation across the 28 paired message comparisons
+within this fixed construction. They do not establish how the
+configuration ordering behaves under independently sampled matrices,
+larger message spaces, other primes, or different integration
+parameters. The lack of Holm-adjusted significance should likewise be
+read as a limitation on the strength of the present evidence, rather
+than as proof that the configurations are equivalent.
+
+The computational cross-check establishes agreement between two
+implementations on all 112 canonical records. It does not constitute
+independent replication by a separate research group. In addition,
+the present evaluation reports compatible-pair statistics rather than
+wall-clock benchmarks, memory measurements, or hardware-normalized
+runtime comparisons. Consequently, the complexity discussion in
+Section~IV is an operation-count analysis under an expected-time
+hash-table assumption; no empirical speedup is claimed. These
+distinctions delimit what can be concluded from the current data and
+identify broader parameter sweeps, independent replication, and
+controlled runtime measurements as separate future evaluations.
+
+
+% The four canonical tables are maintained in a separate source file.
+% Ensure that Paper2_canonical_tables.tex is present beside this file.
+\begin{table*}[t]
+\centering
+\caption{Descriptive statistics for the four configurations over 28 message pairs.}
+\label{tab:descriptive}
+\small
+\begin{tabular}{llrrrrr}
+\hline
+Configuration & Metric & Mean & Median & Std. dev. & Min. & Max. \\
+\hline
+STAR & $M$ & 115,477.46 & 118,433.00 & 15,907.03 & 81,678.00 & 138,558.00 \\
+ & $Q$ & 452,510,417.89 & 461,707,650.00 & 194,450,770.72 & 148,208,192.00 & 884,042,030.00 \\
+ & $S$ & 131.21 & 131.00 & 10.88 & 110.00 & 147.00 \\
+ & $\mu_{\max}$ & 10,660.29 & 9,360.00 & 4,723.23 & 4,275.00 & 22,048.00 \\
+ & $H_2$ & 4.997113 & 5.053102 & 0.386353 & 4.227841 & 5.553066 \\
+\hline
+CONVENTIONAL & $M$ & 81,628.54 & 73,202.50 & 29,613.42 & 34,809.00 & 148,762.00 \\
+ & $Q$ & 303,145,668.39 & 232,427,487.00 & 288,279,015.17 & 44,704,350.00 & 1,406,091,534.00 \\
+ & $S$ & 123.50 & 123.50 & 9.30 & 99.00 & 139.00 \\
+ & $\mu_{\max}$ & 9,101.79 & 8,339.00 & 5,666.18 & 2,491.00 & 25,102.00 \\
+ & $H_2$ & 4.777406 & 4.890392 & 0.593685 & 3.386680 & 5.685840 \\
+\hline
+HYBRID\_A & $M$ & 89,559.68 & 88,569.50 & 26,874.39 & 46,300.00 & 143,980.00 \\
+ & $Q$ & 305,784,321.18 & 256,758,719.50 & 195,246,970.61 & 53,532,502.00 & 836,726,758.00 \\
+ & $S$ & 124.96 & 124.00 & 9.02 & 104.00 & 145.00 \\
+ & $\mu_{\max}$ & 8,821.00 & 7,956.00 & 4,135.02 & 2,552.00 & 17,205.00 \\
+ & $H_2$ & 4.899172 & 4.890392 & 0.417215 & 4.153684 & 5.687208 \\
+\hline
+HYBRID\_B & $M$ & 104,364.79 & 103,913.50 & 21,816.61 & 67,456.00 & 145,460.00 \\
+ & $Q$ & 440,184,071.00 & 299,370,607.00 & 341,812,931.87 & 133,017,171.00 & 1,543,843,864.00 \\
+ & $S$ & 130.14 & 129.00 & 11.47 & 108.00 & 148.00 \\
+ & $\mu_{\max}$ & 11,444.75 & 9,437.00 & 7,218.93 & 4,725.00 & 32,648.00 \\
+ & $H_2$ & 4.890102 & 5.105213 & 0.558865 & 3.572922 & 5.540994 \\
+\hline
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{Factorial effects on collision entropy $H_2$, with one-sample $t$-tests across the 28 pair-specific effects against zero. Holm adjustment covers the three effect tests.}
+\label{tab:factorial}
+\scriptsize
+\begin{tabular}{lrrrrrrlr}
+\hline
+Effect & Mean & Median & Std. dev. & Min. & Max. & $+/-/0$ & 95\% CI & $p_{\mathrm{Holm}}$ \\
+\hline
+$E_1$ & 0.114389 & 0.000000 & 0.271693 & -0.238086 & 0.888883 & 13/8/7 & [0.009037, 0.219740] & 0.087973 \\
+$E_2$ & 0.105319 & 0.079074 & 0.242166 & -0.246932 & 0.580306 & 16/11/1 & [0.011417, 0.199221] & 0.087973 \\
+$E_{12}$ & -0.007377 & 0.000000 & 0.022172 & -0.059638 & 0.039230 & 7/13/8 & [-0.015975, 0.001220] & 0.089627 \\
+\hline
+\end{tabular}
+\end{table*}
+
+\begin{table}[t]
+\centering
+\caption{Spearman rank correlations across the 28 message pairs.}
+\label{tab:spearman}
+\scriptsize
+\begin{tabular}{lrrrr}
+\hline
+ & STAR & CONV. & HYBRID\_A & HYBRID\_B \\
+\hline
+STAR & 1.000 & 0.804 & 0.828 & 0.956 \\
+CONVENTIONAL & 0.804 & 1.000 & 0.947 & 0.847 \\
+HYBRID\_A & 0.828 & 0.947 & 1.000 & 0.799 \\
+HYBRID\_B & 0.956 & 0.847 & 0.799 & 1.000 \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{table*}[t]
+\centering
+\caption{Ranking summaries and pairwise comparisons based on $H_2$.}
+\label{tab:rankings}
+\scriptsize
+\begin{tabular}{lrrrr}
+\hline
+Configuration & Mean rank & Unique firsts & Top-place appearances (ties included) & Mean $H_2$ \\
+\hline
+STAR & 2.2143 & 8 & 12 & 4.997113 \\
+CONVENTIONAL & 2.7857 & 2 & 6 & 4.777406 \\
+HYBRID\_A & 2.3929 & 5 & 10 & 4.899172 \\
+HYBRID\_B & 2.6071 & 5 & 8 & 4.890102 \\
+\hline
+\end{tabular}
+\vspace{2mm}
+\begin{tabular}{lrrrr}
+\hline
+Comparison & First wins & Second wins & Ties & $n$ \\
+\hline
+STAR vs. CONVENTIONAL & 16 & 12 & 0 & 28 \\
+STAR vs. HYBRID\_A & 16 & 11 & 1 & 28 \\
+STAR vs. HYBRID\_B & 14 & 7 & 7 & 28 \\
+CONVENTIONAL vs. HYBRID\_A & 7 & 14 & 7 & 28 \\
+CONVENTIONAL vs. HYBRID\_B & 11 & 16 & 1 & 28 \\
+HYBRID\_A vs. HYBRID\_B & 16 & 12 & 0 & 28 \\
+\hline
+\end{tabular}
+\end{table*}
+
+\section{Experimental Evaluation}
+\label{sec:experimental}
+
+\subsection{Experimental Design}
+The experimental evaluation considers the canonical parameter regime $q=17$ and $R=2$ defined in Sections~II--IV. The message set contains the eight binary vectors in $\{0,1\}^3$, and all $\binom{8}{2}=28$ unordered message pairs are evaluated. For each pair, we evaluate the four configurations STAR, CONVENTIONAL, HYBRID\_A, and HYBRID\_B, yielding 112 configuration--pair records.
+
+For each record, the evaluation retains the compatible-pair mass $M$, its squared-weight sum $Q$, the compatible-pair count $S$, the maximum compatible weight $\mu_{\max}$, and the collision entropy
+\begin{equation}
+ H_2=\log_2\!\left(\frac{M^2}{Q}\right).
+ \label{eq:collision-entropy-exp}
+\end{equation}
+All 112 records were cross-checked using direct compatibility enumeration and image aggregation. The two procedures agreed on the reported integer statistics and on the resulting values of $H_2$ for every configuration--pair record. The seven SageMathCell batch exports (four message pairs per batch) were also reconciled record by record against the canonical CSV: all 112 configuration--pair identities, parameter tuples, $M,Q,S,\mu_{\max}$, and $H_2$ values agreed (with $H_2$ compared at the precision recorded in the CSV). Support counts were checked wherever they were populated in the canonical file; counts recovered for pairs 1--14 are preserved separately in the supplemental support-count CSV. The canonical data set, rather than earlier exploratory data, is used throughout this section.
+
+\subsection{Descriptive Results}
+Table~\ref{tab:descriptive} reports the mean, median, sample standard deviation, minimum, and maximum of each statistic over the 28 message pairs. STAR has the largest mean collision entropy, 4.997113 bits, followed by HYBRID\_A (4.899172), HYBRID\_B (4.890102), and CONVENTIONAL (4.777406). The STAR--CONVENTIONAL difference in mean $H_2$ is approximately 0.219707 bits. These are descriptive comparisons over the specified finite experiment; they do not by themselves establish a general or statistically significant advantage.
+
+The dispersion also differs across configurations. STAR has the smallest sample standard deviation of $H_2$ (0.386353 bits), whereas CONVENTIONAL has the largest (0.593685 bits). HYBRID\_A and HYBRID\_B have standard deviations of 0.417215 and 0.558865 bits, respectively. The ranges in Table~\ref{tab:descriptive} show that configuration performance varies across message pairs, which motivates the paired analyses below rather than relying only on aggregate means.
+
+\subsection{Factorial Effects}
+We analyze the two design factors and their interaction using the pair-specific factorial contrasts defined below. Let $h_{00}$, $h_{11}$, $h_{10}$, and $h_{01}$ denote the $H_2$ values for CONVENTIONAL, STAR, HYBRID\_A, and HYBRID\_B, respectively. The pair-specific effects use the standard $2^2$ factorial contrasts. We define
+\begin{align}
+E_1&=\frac{h_{10}+h_{11}-h_{00}-h_{01}}{2},\\
+E_2&=\frac{h_{01}+h_{11}-h_{00}-h_{10}}{2},\\
+E_{12}&=\frac{h_{00}+h_{11}-h_{10}-h_{01}}{2}.
+\end{align}
+The effects are computed separately for each of the 28 message pairs and then summarized across pairs.
+
+Each contrast is a within-pair comparison: all four configuration
+values for a given message pair enter the same contrast before
+averaging across the 28 pairs. The resulting one-sample tests
+therefore use 28 pair-level contrast values (27 degrees of
+freedom), rather than treating the 112 configuration records as
+independent observations. The reported confidence intervals are
+pointwise 95\% intervals for the individual mean contrasts;
+they are not simultaneous intervals. Holm adjustment is applied
+to the family of three two-sided tests and controls the family-wise
+error rate for that family.
+
+An independent numerical audit of the canonical CSV gives
+contrast means $0.114389$, $0.105319$, and $-0.007377$ bits
+for $E_1$, $E_2$, and $E_{12}$, respectively. Their sample
+standard deviations are $0.271693$, $0.242166$, and $0.022172$.
+The corresponding unadjusted two-sided $p$-values are
+$0.034417$, $0.029324$, and $0.089627$; after Holm adjustment
+they are $0.087973$, $0.087973$, and $0.089627$. The 95\%
+pointwise intervals are $[0.009037,0.219740]$,
+$[0.011417,0.199221]$, and $[-0.015975,0.001220]$ bits.
+These recalculations agree with the reported factorial values
+to the displayed precision. Table~\ref{tab:factorial} reports the descriptive distribution, 95\% one-sample $t$ confidence intervals, and Holm-adjusted $p$-values~\cite{holm1979} for the three tests against zero.
+
+The mean effects are positive for both main factors ($E_1=0.114389$ and $E_2=0.105319$ bits), while the mean interaction is small and negative ($E_{12}=-0.007377$ bits). The unadjusted one-sample tests for the two main effects have $p$-values below 0.05, but neither remains below 0.05 after Holm adjustment across the three effect tests (adjusted $p=0.087973$ for each main effect). The interaction is also not significant after adjustment (adjusted $p=0.089627$). Accordingly, the data provide descriptive evidence of positive average main effects in this experiment, but do not support a claim of statistically significant factorial effects at the 5\% family-wise level.
+
+\subsection{Rank Consistency and Pairwise Comparisons}
+Table~\ref{tab:spearman} gives the Spearman rank correlations~\cite{spearman1904} between configurations across the 28 message pairs. All six correlations are positive and range from 0.799 to 0.956; their arithmetic mean is 0.863606. The strongest rank association is between STAR and HYBRID\_B (0.956), followed by CONVENTIONAL and HYBRID\_A (0.947). Thus, although the configurations differ in their entropy values, they tend to order the message pairs similarly.
+
+Table~\ref{tab:rankings} summarizes the pair-specific rankings and pairwise outcomes. STAR has the best mean rank (2.2143), followed by HYBRID\_A (2.3929), HYBRID\_B (2.6071), and CONVENTIONAL (2.7857). STAR is the unique first-ranked configuration in eight pairs; HYBRID\_A and HYBRID\_B are each uniquely first in five pairs, and CONVENTIONAL is uniquely first in two. Eight additional pairs have a tie for first place, giving 20 pairs with a unique first place and eight with a shared first place. Counting shared first places for every tied configuration, STAR appears at the top in 12 pairs, HYBRID\_A in 10, HYBRID\_B in eight, and CONVENTIONAL in six.
+
+A complementary omnibus comparison treats each message pair as a
+matched block and compares the four configuration ranks within
+that block. The Friedman test gives \(\chi^2=3.31818\) with
+\(p=0.34512\); the corresponding Kendall coefficient of
+concordance is \(W=0.03950\). Thus, this omnibus analysis does
+not reject the null hypothesis of equal configuration rank
+distributions at conventional significance levels. The small
+concordance coefficient also indicates that the configuration
+ranking differences are weak relative to the maximum possible
+agreement in this finite design. This result is consistent with
+the Holm-adjusted factorial tests: the observed descriptive
+ordering should not be interpreted as statistically established
+configuration superiority.
+
+In direct pairwise comparisons, STAR has a larger $H_2$ than CONVENTIONAL in 16 of 28 pairs, with no ties; it exceeds HYBRID\_A in 16 pairs, with 11 losses and one tie; and it exceeds HYBRID\_B in 14 pairs, with seven losses and seven ties. These counts describe the direction of pairwise differences and are not, on their own, inferential tests. In particular, the relatively frequent ties between STAR and HYBRID\_B are consistent with their high Spearman correlation.
+
+\subsection{Interpretation and Scope}
+Across the 28-pair experiment, STAR attains the highest mean $H_2$ and the best mean rank. HYBRID\_A is second by mean $H_2$ and mean rank, while the two hybrid configurations exhibit distinct pairwise behavior. Nevertheless, the factorial tests do not reject the zero-effect hypotheses after Holm correction. The rank correlations indicate substantial consistency in how the configurations order message pairs, but do not imply equality of their entropy values.
+
+These findings are restricted to the stated matrices, message set, prime $q=17$, and integration regime $R=2$. They should not be interpreted as a security proof, as a result for other primes or integration regimes, or as evidence of universal superiority of one configuration. The mathematical conditions and algorithmic validation are addressed separately in Section~VI.
+
+\subsection{Limitations of the Evaluation}
+The experiment is an exhaustive evaluation of the specified finite
+message-pair design, not a random sample from a larger population of
+messages, matrices, or parameter regimes. Its inferential summaries
+therefore describe variation across the 28 paired message comparisons
+within this fixed construction. They do not establish how the
+configuration ordering behaves under independently sampled matrices,
+larger message spaces, other primes, or different integration
+parameters. The lack of Holm-adjusted significance should likewise be
+read as a limitation on the strength of the present evidence, rather
+than as proof that the configurations are equivalent.
+
+The computational cross-check establishes agreement between two
+implementations on all 112 canonical records. It does not constitute
+independent replication by a separate research group. In addition,
+the present evaluation reports compatible-pair statistics rather than
+wall-clock benchmarks, memory measurements, or hardware-normalized
+runtime comparisons. Consequently, the complexity discussion in
+Section~IV is an operation-count analysis under an expected-time
+hash-table assumption; no empirical speedup is claimed. These
+distinctions delimit what can be concluded from the current data and
+identify broader parameter sweeps, independent replication, and
+controlled runtime measurements as separate future evaluations.
+
+
+% The four canonical tables are maintained in a separate source file.
+% Ensure that Paper2_canonical_tables.tex is present beside this file.
+\begin{table*}[t]
+\centering
+\caption{Descriptive statistics for the four configurations over 28 message pairs.}
+\label{tab:descriptive}
+\small
+\begin{tabular}{llrrrrr}
+\hline
+Configuration & Metric & Mean & Median & Std. dev. & Min. & Max. \\
+\hline
+STAR & $M$ & 115,477.46 & 118,433.00 & 15,907.03 & 81,678.00 & 138,558.00 \\
+ & $Q$ & 452,510,417.89 & 461,707,650.00 & 194,450,770.72 & 148,208,192.00 & 884,042,030.00 \\
+ & $S$ & 131.21 & 131.00 & 10.88 & 110.00 & 147.00 \\
+ & $\mu_{\max}$ & 10,660.29 & 9,360.00 & 4,723.23 & 4,275.00 & 22,048.00 \\
+ & $H_2$ & 4.997113 & 5.053102 & 0.386353 & 4.227841 & 5.553066 \\
+\hline
+CONVENTIONAL & $M$ & 81,628.54 & 73,202.50 & 29,613.42 & 34,809.00 & 148,762.00 \\
+ & $Q$ & 303,145,668.39 & 232,427,487.00 & 288,279,015.17 & 44,704,350.00 & 1,406,091,534.00 \\
+ & $S$ & 123.50 & 123.50 & 9.30 & 99.00 & 139.00 \\
+ & $\mu_{\max}$ & 9,101.79 & 8,339.00 & 5,666.18 & 2,491.00 & 25,102.00 \\
+ & $H_2$ & 4.777406 & 4.890392 & 0.593685 & 3.386680 & 5.685840 \\
+\hline
+HYBRID\_A & $M$ & 89,559.68 & 88,569.50 & 26,874.39 & 46,300.00 & 143,980.00 \\
+ & $Q$ & 305,784,321.18 & 256,758,719.50 & 195,246,970.61 & 53,532,502.00 & 836,726,758.00 \\
+ & $S$ & 124.96 & 124.00 & 9.02 & 104.00 & 145.00 \\
+ & $\mu_{\max}$ & 8,821.00 & 7,956.00 & 4,135.02 & 2,552.00 & 17,205.00 \\
+ & $H_2$ & 4.899172 & 4.890392 & 0.417215 & 4.153684 & 5.687208 \\
+\hline
+HYBRID\_B & $M$ & 104,364.79 & 103,913.50 & 21,816.61 & 67,456.00 & 145,460.00 \\
+ & $Q$ & 440,184,071.00 & 299,370,607.00 & 341,812,931.87 & 133,017,171.00 & 1,543,843,864.00 \\
+ & $S$ & 130.14 & 129.00 & 11.47 & 108.00 & 148.00 \\
+ & $\mu_{\max}$ & 11,444.75 & 9,437.00 & 7,218.93 & 4,725.00 & 32,648.00 \\
+ & $H_2$ & 4.890102 & 5.105213 & 0.558865 & 3.572922 & 5.540994 \\
+\hline
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{Factorial effects on collision entropy $H_2$, with one-sample $t$-tests across the 28 pair-specific effects against zero. Holm adjustment covers the three effect tests.}
+\label{tab:factorial}
+\scriptsize
+\begin{tabular}{lrrrrrrlr}
+\hline
+Effect & Mean & Median & Std. dev. & Min. & Max. & $+/-/0$ & 95\% CI & $p_{\mathrm{Holm}}$ \\
+\hline
+$E_1$ & 0.114389 & 0.000000 & 0.271693 & -0.238086 & 0.888883 & 13/8/7 & [0.009037, 0.219740] & 0.087973 \\
+$E_2$ & 0.105319 & 0.079074 & 0.242166 & -0.246932 & 0.580306 & 16/11/1 & [0.011417, 0.199221] & 0.087973 \\
+$E_{12}$ & -0.007377 & 0.000000 & 0.022172 & -0.059638 & 0.039230 & 7/13/8 & [-0.015975, 0.001220] & 0.089627 \\
+\hline
+\end{tabular}
+\end{table*}
+
+\begin{table}[t]
+\centering
+\caption{Spearman rank correlations across the 28 message pairs.}
+\label{tab:spearman}
+\scriptsize
+\begin{tabular}{lrrrr}
+\hline
+ & STAR & CONV. & HYBRID\_A & HYBRID\_B \\
+\hline
+STAR & 1.000 & 0.804 & 0.828 & 0.956 \\
+CONVENTIONAL & 0.804 & 1.000 & 0.947 & 0.847 \\
+HYBRID\_A & 0.828 & 0.947 & 1.000 & 0.799 \\
+HYBRID\_B & 0.956 & 0.847 & 0.799 & 1.000 \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{table*}[t]
+\centering
+\caption{Ranking summaries and pairwise comparisons based on $H_2$.}
+\label{tab:rankings}
+\scriptsize
+\begin{tabular}{lrrrr}
+\hline
+Configuration & Mean rank & Unique firsts & Top-place appearances (ties included) & Mean $H_2$ \\
+\hline
+STAR & 2.2143 & 8 & 12 & 4.997113 \\
+CONVENTIONAL & 2.7857 & 2 & 6 & 4.777406 \\
+HYBRID\_A & 2.3929 & 5 & 10 & 4.899172 \\
+HYBRID\_B & 2.6071 & 5 & 8 & 4.890102 \\
+\hline
+\end{tabular}
+\vspace{2mm}
+\begin{tabular}{lrrrr}
+\hline
+Comparison & First wins & Second wins & Ties & $n$ \\
+\hline
+STAR vs. CONVENTIONAL & 16 & 12 & 0 & 28 \\
+STAR vs. HYBRID\_A & 16 & 11 & 1 & 28 \\
+STAR vs. HYBRID\_B & 14 & 7 & 7 & 28 \\
+CONVENTIONAL vs. HYBRID\_A & 7 & 14 & 7 & 28 \\
+CONVENTIONAL vs. HYBRID\_B & 11 & 16 & 1 & 28 \\
+HYBRID\_A vs. HYBRID\_B & 16 & 12 & 0 & 28 \\
+\hline
+\end{tabular}
+\end{table*}
+
+\section{Experimental Evaluation}
+\label{sec:experimental}
+
+\subsection{Experimental Design}
+The experimental evaluation considers the canonical parameter regime $q=17$ and $R=2$ defined in Sections~II--IV. The message set contains the eight binary vectors in $\{0,1\}^3$, and all $\binom{8}{2}=28$ unordered message pairs are evaluated. For each pair, we evaluate the four configurations STAR, CONVENTIONAL, HYBRID\_A, and HYBRID\_B, yielding 112 configuration--pair records.
+
+For each record, the evaluation retains the compatible-pair mass $M$, its squared-weight sum $Q$, the compatible-pair count $S$, the maximum compatible weight $\mu_{\max}$, and the collision entropy
+\begin{equation}
+ H_2=\log_2\!\left(\frac{M^2}{Q}\right).
+ \label{eq:collision-entropy-exp}
+\end{equation}
+All 112 records were cross-checked using direct compatibility enumeration and image aggregation. The two procedures agreed on the reported integer statistics and on the resulting values of $H_2$ for every configuration--pair record. The seven SageMathCell batch exports (four message pairs per batch) were also reconciled record by record against the canonical CSV: all 112 configuration--pair identities, parameter tuples, $M,Q,S,\mu_{\max}$, and $H_2$ values agreed (with $H_2$ compared at the precision recorded in the CSV). Support counts were checked wherever they were populated in the canonical file; counts recovered for pairs 1--14 are preserved separately in the supplemental support-count CSV. The canonical data set, rather than earlier exploratory data, is used throughout this section.
+
+\subsection{Descriptive Results}
+Table~\ref{tab:descriptive} reports the mean, median, sample standard deviation, minimum, and maximum of each statistic over the 28 message pairs. STAR has the largest mean collision entropy, 4.997113 bits, followed by HYBRID\_A (4.899172), HYBRID\_B (4.890102), and CONVENTIONAL (4.777406). The STAR--CONVENTIONAL difference in mean $H_2$ is approximately 0.219707 bits. These are descriptive comparisons over the specified finite experiment; they do not by themselves establish a general or statistically significant advantage.
+
+The dispersion also differs across configurations. STAR has the smallest sample standard deviation of $H_2$ (0.386353 bits), whereas CONVENTIONAL has the largest (0.593685 bits). HYBRID\_A and HYBRID\_B have standard deviations of 0.417215 and 0.558865 bits, respectively. The ranges in Table~\ref{tab:descriptive} show that configuration performance varies across message pairs, which motivates the paired analyses below rather than relying only on aggregate means.
+
+\subsection{Factorial Effects}
+We analyze the two design factors and their interaction using the pair-specific factorial contrasts defined below. Let $h_{00}$, $h_{11}$, $h_{10}$, and $h_{01}$ denote the $H_2$ values for CONVENTIONAL, STAR, HYBRID\_A, and HYBRID\_B, respectively. The pair-specific effects use the standard $2^2$ factorial contrasts. We define
+\begin{align}
+E_1&=\frac{h_{10}+h_{11}-h_{00}-h_{01}}{2},\\
+E_2&=\frac{h_{01}+h_{11}-h_{00}-h_{10}}{2},\\
+E_{12}&=\frac{h_{00}+h_{11}-h_{10}-h_{01}}{2}.
+\end{align}
+The effects are computed separately for each of the 28 message pairs and then summarized across pairs.
+
+Each contrast is a within-pair comparison: all four configuration
+values for a given message pair enter the same contrast before
+averaging across the 28 pairs. The resulting one-sample tests
+therefore use 28 pair-level contrast values (27 degrees of
+freedom), rather than treating the 112 configuration records as
+independent observations. The reported confidence intervals are
+pointwise 95\% intervals for the individual mean contrasts;
+they are not simultaneous intervals. Holm adjustment is applied
+to the family of three two-sided tests and controls the family-wise
+error rate for that family.
+
+An independent numerical audit of the canonical CSV gives
+contrast means $0.114389$, $0.105319$, and $-0.007377$ bits
+for $E_1$, $E_2$, and $E_{12}$, respectively. Their sample
+standard deviations are $0.271693$, $0.242166$, and $0.022172$.
+The corresponding unadjusted two-sided $p$-values are
+$0.034417$, $0.029324$, and $0.089627$; after Holm adjustment
+they are $0.087973$, $0.087973$, and $0.089627$. The 95\%
+pointwise intervals are $[0.009037,0.219740]$,
+$[0.011417,0.199221]$, and $[-0.015975,0.001220]$ bits.
+These recalculations agree with the reported factorial values
+to the displayed precision. Table~\ref{tab:factorial} reports the descriptive distribution, 95\% one-sample $t$ confidence intervals, and Holm-adjusted $p$-values~\cite{holm1979} for the three tests against zero.
+
+The mean effects are positive for both main factors ($E_1=0.114389$ and $E_2=0.105319$ bits), while the mean interaction is small and negative ($E_{12}=-0.007377$ bits). The unadjusted one-sample tests for the two main effects have $p$-values below 0.05, but neither remains below 0.05 after Holm adjustment across the three effect tests (adjusted $p=0.087973$ for each main effect). The interaction is also not significant after adjustment (adjusted $p=0.089627$). Accordingly, the data provide descriptive evidence of positive average main effects in this experiment, but do not support a claim of statistically significant factorial effects at the 5\% family-wise level.
+
+\subsection{Rank Consistency and Pairwise Comparisons}
+Table~\ref{tab:spearman} gives the Spearman rank correlations~\cite{spearman1904} between configurations across the 28 message pairs. All six correlations are positive and range from 0.799 to 0.956; their arithmetic mean is 0.863606. The strongest rank association is between STAR and HYBRID\_B (0.956), followed by CONVENTIONAL and HYBRID\_A (0.947). Thus, although the configurations differ in their entropy values, they tend to order the message pairs similarly.
+
+Table~\ref{tab:rankings} summarizes the pair-specific rankings and pairwise outcomes. STAR has the best mean rank (2.2143), followed by HYBRID\_A (2.3929), HYBRID\_B (2.6071), and CONVENTIONAL (2.7857). STAR is the unique first-ranked configuration in eight pairs; HYBRID\_A and HYBRID\_B are each uniquely first in five pairs, and CONVENTIONAL is uniquely first in two. Eight additional pairs have a tie for first place, giving 20 pairs with a unique first place and eight with a shared first place. Counting shared first places for every tied configuration, STAR appears at the top in 12 pairs, HYBRID\_A in 10, HYBRID\_B in eight, and CONVENTIONAL in six.
+
+A complementary omnibus comparison treats each message pair as a
+matched block and compares the four configuration ranks within
+that block. The Friedman test gives \(\chi^2=3.31818\) with
+\(p=0.34512\); the corresponding Kendall coefficient of
+concordance is \(W=0.03950\). Thus, this omnibus analysis does
+not reject the null hypothesis of equal configuration rank
+distributions at conventional significance levels. The small
+concordance coefficient also indicates that the configuration
+ranking differences are weak relative to the maximum possible
+agreement in this finite design. This result is consistent with
+the Holm-adjusted factorial tests: the observed descriptive
+ordering should not be interpreted as statistically established
+configuration superiority.
+
+In direct pairwise comparisons, STAR has a larger $H_2$ than CONVENTIONAL in 16 of 28 pairs, with no ties; it exceeds HYBRID\_A in 16 pairs, with 11 losses and one tie; and it exceeds HYBRID\_B in 14 pairs, with seven losses and seven ties. These counts describe the direction of pairwise differences and are not, on their own, inferential tests. In particular, the relatively frequent ties between STAR and HYBRID\_B are consistent with their high Spearman correlation.
+
+\subsection{Interpretation and Scope}
+Across the 28-pair experiment, STAR attains the highest mean $H_2$ and the best mean rank. HYBRID\_A is second by mean $H_2$ and mean rank, while the two hybrid configurations exhibit distinct pairwise behavior. Nevertheless, the factorial tests do not reject the zero-effect hypotheses after Holm correction. The rank correlations indicate substantial consistency in how the configurations order message pairs, but do not imply equality of their entropy values.
+
+These findings are restricted to the stated matrices, message set, prime $q=17$, and integration regime $R=2$. They should not be interpreted as a security proof, as a result for other primes or integration regimes, or as evidence of universal superiority of one configuration. The mathematical conditions and algorithmic validation are addressed separately in Section~VI.
+
+\subsection{Limitations of the Evaluation}
+The experiment is an exhaustive evaluation of the specified finite
+message-pair design, not a random sample from a larger population of
+messages, matrices, or parameter regimes. Its inferential summaries
+therefore describe variation across the 28 paired message comparisons
+within this fixed construction. They do not establish how the
+configuration ordering behaves under independently sampled matrices,
+larger message spaces, other primes, or different integration
+parameters. The lack of Holm-adjusted significance should likewise be
+read as a limitation on the strength of the present evidence, rather
+than as proof that the configurations are equivalent.
+
+The computational cross-check establishes agreement between two
+implementations on all 112 canonical records. It does not constitute
+independent replication by a separate research group. In addition,
+the present evaluation reports compatible-pair statistics rather than
+wall-clock benchmarks, memory measurements, or hardware-normalized
+runtime comparisons. Consequently, the complexity discussion in
+Section~IV is an operation-count analysis under an expected-time
+hash-table assumption; no empirical speedup is claimed. These
+distinctions delimit what can be concluded from the current data and
+identify broader parameter sweeps, independent replication, and
+controlled runtime measurements as separate future evaluations.
+
+
+% The four canonical tables are maintained in a separate source file.
+% Ensure that Paper2_canonical_tables.tex is present beside this file.
+\begin{table*}[t]
+\centering
+\caption{Descriptive statistics for the four configurations over 28 message pairs.}
+\label{tab:descriptive}
+\small
+\begin{tabular}{llrrrrr}
+\hline
+Configuration & Metric & Mean & Median & Std. dev. & Min. & Max. \\
+\hline
+STAR & $M$ & 115,477.46 & 118,433.00 & 15,907.03 & 81,678.00 & 138,558.00 \\
+ & $Q$ & 452,510,417.89 & 461,707,650.00 & 194,450,770.72 & 148,208,192.00 & 884,042,030.00 \\
+ & $S$ & 131.21 & 131.00 & 10.88 & 110.00 & 147.00 \\
+ & $\mu_{\max}$ & 10,660.29 & 9,360.00 & 4,723.23 & 4,275.00 & 22,048.00 \\
+ & $H_2$ & 4.997113 & 5.053102 & 0.386353 & 4.227841 & 5.553066 \\
+\hline
+CONVENTIONAL & $M$ & 81,628.54 & 73,202.50 & 29,613.42 & 34,809.00 & 148,762.00 \\
+ & $Q$ & 303,145,668.39 & 232,427,487.00 & 288,279,015.17 & 44,704,350.00 & 1,406,091,534.00 \\
+ & $S$ & 123.50 & 123.50 & 9.30 & 99.00 & 139.00 \\
+ & $\mu_{\max}$ & 9,101.79 & 8,339.00 & 5,666.18 & 2,491.00 & 25,102.00 \\
+ & $H_2$ & 4.777406 & 4.890392 & 0.593685 & 3.386680 & 5.685840 \\
+\hline
+HYBRID\_A & $M$ & 89,559.68 & 88,569.50 & 26,874.39 & 46,300.00 & 143,980.00 \\
+ & $Q$ & 305,784,321.18 & 256,758,719.50 & 195,246,970.61 & 53,532,502.00 & 836,726,758.00 \\
+ & $S$ & 124.96 & 124.00 & 9.02 & 104.00 & 145.00 \\
+ & $\mu_{\max}$ & 8,821.00 & 7,956.00 & 4,135.02 & 2,552.00 & 17,205.00 \\
+ & $H_2$ & 4.899172 & 4.890392 & 0.417215 & 4.153684 & 5.687208 \\
+\hline
+HYBRID\_B & $M$ & 104,364.79 & 103,913.50 & 21,816.61 & 67,456.00 & 145,460.00 \\
+ & $Q$ & 440,184,071.00 & 299,370,607.00 & 341,812,931.87 & 133,017,171.00 & 1,543,843,864.00 \\
+ & $S$ & 130.14 & 129.00 & 11.47 & 108.00 & 148.00 \\
+ & $\mu_{\max}$ & 11,444.75 & 9,437.00 & 7,218.93 & 4,725.00 & 32,648.00 \\
+ & $H_2$ & 4.890102 & 5.105213 & 0.558865 & 3.572922 & 5.540994 \\
+\hline
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{Factorial effects on collision entropy $H_2$, with one-sample $t$-tests across the 28 pair-specific effects against zero. Holm adjustment covers the three effect tests.}
+\label{tab:factorial}
+\scriptsize
+\begin{tabular}{lrrrrrrlr}
+\hline
+Effect & Mean & Median & Std. dev. & Min. & Max. & $+/-/0$ & 95\% CI & $p_{\mathrm{Holm}}$ \\
+\hline
+$E_1$ & 0.114389 & 0.000000 & 0.271693 & -0.238086 & 0.888883 & 13/8/7 & [0.009037, 0.219740] & 0.087973 \\
+$E_2$ & 0.105319 & 0.079074 & 0.242166 & -0.246932 & 0.580306 & 16/11/1 & [0.011417, 0.199221] & 0.087973 \\
+$E_{12}$ & -0.007377 & 0.000000 & 0.022172 & -0.059638 & 0.039230 & 7/13/8 & [-0.015975, 0.001220] & 0.089627 \\
+\hline
+\end{tabular}
+\end{table*}
+
+\begin{table}[t]
+\centering
+\caption{Spearman rank correlations across the 28 message pairs.}
+\label{tab:spearman}
+\scriptsize
+\begin{tabular}{lrrrr}
+\hline
+ & STAR & CONV. & HYBRID\_A & HYBRID\_B \\
+\hline
+STAR & 1.000 & 0.804 & 0.828 & 0.956 \\
+CONVENTIONAL & 0.804 & 1.000 & 0.947 & 0.847 \\
+HYBRID\_A & 0.828 & 0.947 & 1.000 & 0.799 \\
+HYBRID\_B & 0.956 & 0.847 & 0.799 & 1.000 \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{table*}[t]
+\centering
+\caption{Ranking summaries and pairwise comparisons based on $H_2$.}
+\label{tab:rankings}
+\scriptsize
+\begin{tabular}{lrrrr}
+\hline
+Configuration & Mean rank & Unique firsts & Top-place appearances (ties included) & Mean $H_2$ \\
+\hline
+STAR & 2.2143 & 8 & 12 & 4.997113 \\
+CONVENTIONAL & 2.7857 & 2 & 6 & 4.777406 \\
+HYBRID\_A & 2.3929 & 5 & 10 & 4.899172 \\
+HYBRID\_B & 2.6071 & 5 & 8 & 4.890102 \\
+\hline
+\end{tabular}
+\vspace{2mm}
+\begin{tabular}{lrrrr}
+\hline
+Comparison & First wins & Second wins & Ties & $n$ \\
+\hline
+STAR vs. CONVENTIONAL & 16 & 12 & 0 & 28 \\
+STAR vs. HYBRID\_A & 16 & 11 & 1 & 28 \\
+STAR vs. HYBRID\_B & 14 & 7 & 7 & 28 \\
+CONVENTIONAL vs. HYBRID\_A & 7 & 14 & 7 & 28 \\
+CONVENTIONAL vs. HYBRID\_B & 11 & 16 & 1 & 28 \\
+HYBRID\_A vs. HYBRID\_B & 16 & 12 & 0 & 28 \\
+\hline
+\end{tabular}
+\end{table*}
+
+\section{Experimental Evaluation}
+\label{sec:experimental}
+
+\subsection{Experimental Design}
+The experimental evaluation considers the canonical parameter regime $q=17$ and $R=2$ defined in Sections~II--IV. The message set contains the eight binary vectors in $\{0,1\}^3$, and all $\binom{8}{2}=28$ unordered message pairs are evaluated. For each pair, we evaluate the four configurations STAR, CONVENTIONAL, HYBRID\_A, and HYBRID\_B, yielding 112 configuration--pair records.
+
+For each record, the evaluation retains the compatible-pair mass $M$, its squared-weight sum $Q$, the compatible-pair count $S$, the maximum compatible weight $\mu_{\max}$, and the collision entropy
+\begin{equation}
+ H_2=\log_2\!\left(\frac{M^2}{Q}\right).
+ \label{eq:collision-entropy-exp}
+\end{equation}
+All 112 records were cross-checked using direct compatibility enumeration and image aggregation. The two procedures agreed on the reported integer statistics and on the resulting values of $H_2$ for every configuration--pair record. The seven SageMathCell batch exports (four message pairs per batch) were also reconciled record by record against the canonical CSV: all 112 configuration--pair identities, parameter tuples, $M,Q,S,\mu_{\max}$, and $H_2$ values agreed (with $H_2$ compared at the precision recorded in the CSV). Support counts were checked wherever they were populated in the canonical file; counts recovered for pairs 1--14 are preserved separately in the supplemental support-count CSV. The canonical data set, rather than earlier exploratory data, is used throughout this section.
+
+\subsection{Descriptive Results}
+Table~\ref{tab:descriptive} reports the mean, median, sample standard deviation, minimum, and maximum of each statistic over the 28 message pairs. STAR has the largest mean collision entropy, 4.997113 bits, followed by HYBRID\_A (4.899172), HYBRID\_B (4.890102), and CONVENTIONAL (4.777406). The STAR--CONVENTIONAL difference in mean $H_2$ is approximately 0.219707 bits. These are descriptive comparisons over the specified finite experiment; they do not by themselves establish a general or statistically significant advantage.
+
+The dispersion also differs across configurations. STAR has the smallest sample standard deviation of $H_2$ (0.386353 bits), whereas CONVENTIONAL has the largest (0.593685 bits). HYBRID\_A and HYBRID\_B have standard deviations of 0.417215 and 0.558865 bits, respectively. The ranges in Table~\ref{tab:descriptive} show that configuration performance varies across message pairs, which motivates the paired analyses below rather than relying only on aggregate means.
+
+\subsection{Factorial Effects}
+We analyze the two design factors and their interaction using the pair-specific factorial contrasts defined below. Let $h_{00}$, $h_{11}$, $h_{10}$, and $h_{01}$ denote the $H_2$ values for CONVENTIONAL, STAR, HYBRID\_A, and HYBRID\_B, respectively. The pair-specific effects use the standard $2^2$ factorial contrasts. We define
+\begin{align}
+E_1&=\frac{h_{10}+h_{11}-h_{00}-h_{01}}{2},\\
+E_2&=\frac{h_{01}+h_{11}-h_{00}-h_{10}}{2},\\
+E_{12}&=\frac{h_{00}+h_{11}-h_{10}-h_{01}}{2}.
+\end{align}
+The effects are computed separately for each of the 28 message pairs and then summarized across pairs.
+
+Each contrast is a within-pair comparison: all four configuration
+values for a given message pair enter the same contrast before
+averaging across the 28 pairs. The resulting one-sample tests
+therefore use 28 pair-level contrast values (27 degrees of
+freedom), rather than treating the 112 configuration records as
+independent observations. The reported confidence intervals are
+pointwise 95\% intervals for the individual mean contrasts;
+they are not simultaneous intervals. Holm adjustment is applied
+to the family of three two-sided tests and controls the family-wise
+error rate for that family.
+
+An independent numerical audit of the canonical CSV gives
+contrast means $0.114389$, $0.105319$, and $-0.007377$ bits
+for $E_1$, $E_2$, and $E_{12}$, respectively. Their sample
+standard deviations are $0.271693$, $0.242166$, and $0.022172$.
+The corresponding unadjusted two-sided $p$-values are
+$0.034417$, $0.029324$, and $0.089627$; after Holm adjustment
+they are $0.087973$, $0.087973$, and $0.089627$. The 95\%
+pointwise intervals are $[0.009037,0.219740]$,
+$[0.011417,0.199221]$, and $[-0.015975,0.001220]$ bits.
+These recalculations agree with the reported factorial values
+to the displayed precision. Table~\ref{tab:factorial} reports the descriptive distribution, 95\% one-sample $t$ confidence intervals, and Holm-adjusted $p$-values~\cite{holm1979} for the three tests against zero.
+
+The mean effects are positive for both main factors ($E_1=0.114389$ and $E_2=0.105319$ bits), while the mean interaction is small and negative ($E_{12}=-0.007377$ bits). The unadjusted one-sample tests for the two main effects have $p$-values below 0.05, but neither remains below 0.05 after Holm adjustment across the three effect tests (adjusted $p=0.087973$ for each main effect). The interaction is also not significant after adjustment (adjusted $p=0.089627$). Accordingly, the data provide descriptive evidence of positive average main effects in this experiment, but do not support a claim of statistically significant factorial effects at the 5\% family-wise level.
+
+\subsection{Rank Consistency and Pairwise Comparisons}
+Table~\ref{tab:spearman} gives the Spearman rank correlations~\cite{spearman1904} between configurations across the 28 message pairs. All six correlations are positive and range from 0.799 to 0.956; their arithmetic mean is 0.863606. The strongest rank association is between STAR and HYBRID\_B (0.956), followed by CONVENTIONAL and HYBRID\_A (0.947). Thus, although the configurations differ in their entropy values, they tend to order the message pairs similarly.
+
+Table~\ref{tab:rankings} summarizes the pair-specific rankings and pairwise outcomes. STAR has the best mean rank (2.2143), followed by HYBRID\_A (2.3929), HYBRID\_B (2.6071), and CONVENTIONAL (2.7857). STAR is the unique first-ranked configuration in eight pairs; HYBRID\_A and HYBRID\_B are each uniquely first in five pairs, and CONVENTIONAL is uniquely first in two. Eight additional pairs have a tie for first place, giving 20 pairs with a unique first place and eight with a shared first place. Counting shared first places for every tied configuration, STAR appears at the top in 12 pairs, HYBRID\_A in 10, HYBRID\_B in eight, and CONVENTIONAL in six.
+
+A complementary omnibus comparison treats each message pair as a
+matched block and compares the four configuration ranks within
+that block. The Friedman test gives \(\chi^2=3.31818\) with
+\(p=0.34512\); the corresponding Kendall coefficient of
+concordance is \(W=0.03950\). Thus, this omnibus analysis does
+not reject the null hypothesis of equal configuration rank
+distributions at conventional significance levels. The small
+concordance coefficient also indicates that the configuration
+ranking differences are weak relative to the maximum possible
+agreement in this finite design. This result is consistent with
+the Holm-adjusted factorial tests: the observed descriptive
+ordering should not be interpreted as statistically established
+configuration superiority.
+
+In direct pairwise comparisons, STAR has a larger $H_2$ than CONVENTIONAL in 16 of 28 pairs, with no ties; it exceeds HYBRID\_A in 16 pairs, with 11 losses and one tie; and it exceeds HYBRID\_B in 14 pairs, with seven losses and seven ties. These counts describe the direction of pairwise differences and are not, on their own, inferential tests. In particular, the relatively frequent ties between STAR and HYBRID\_B are consistent with their high Spearman correlation.
+
+\subsection{Interpretation and Scope}
+Across the 28-pair experiment, STAR attains the highest mean $H_2$ and the best mean rank. HYBRID\_A is second by mean $H_2$ and mean rank, while the two hybrid configurations exhibit distinct pairwise behavior. Nevertheless, the factorial tests do not reject the zero-effect hypotheses after Holm correction. The rank correlations indicate substantial consistency in how the configurations order message pairs, but do not imply equality of their entropy values.
+
+These findings are restricted to the stated matrices, message set, prime $q=17$, and integration regime $R=2$. They should not be interpreted as a security proof, as a result for other primes or integration regimes, or as evidence of universal superiority of one configuration. The mathematical conditions and algorithmic validation are addressed separately in Section~VI.
+
+\subsection{Limitations of the Evaluation}
+The experiment is an exhaustive evaluation of the specified finite
+message-pair design, not a random sample from a larger population of
+messages, matrices, or parameter regimes. Its inferential summaries
+therefore describe variation across the 28 paired message comparisons
+within this fixed construction. They do not establish how the
+configuration ordering behaves under independently sampled matrices,
+larger message spaces, other primes, or different integration
+parameters. The lack of Holm-adjusted significance should likewise be
+read as a limitation on the strength of the present evidence, rather
+than as proof that the configurations are equivalent.
+
+The computational cross-check establishes agreement between two
+implementations on all 112 canonical records. It does not constitute
+independent replication by a separate research group. In addition,
+the present evaluation reports compatible-pair statistics rather than
+wall-clock benchmarks, memory measurements, or hardware-normalized
+runtime comparisons. Consequently, the complexity discussion in
+Section~IV is an operation-count analysis under an expected-time
+hash-table assumption; no empirical speedup is claimed. These
+distinctions delimit what can be concluded from the current data and
+identify broader parameter sweeps, independent replication, and
+controlled runtime measurements as separate future evaluations.
+
+
+% The four canonical tables are maintained in a separate source file.
+% Ensure that Paper2_canonical_tables.tex is present beside this file.
+\begin{table*}[t]
+\centering
+\caption{Descriptive statistics for the four configurations over 28 message pairs.}
+\label{tab:descriptive}
+\small
+\begin{tabular}{llrrrrr}
+\hline
+Configuration & Metric & Mean & Median & Std. dev. & Min. & Max. \\
+\hline
+STAR & $M$ & 115,477.46 & 118,433.00 & 15,907.03 & 81,678.00 & 138,558.00 \\
+ & $Q$ & 452,510,417.89 & 461,707,650.00 & 194,450,770.72 & 148,208,192.00 & 884,042,030.00 \\
+ & $S$ & 131.21 & 131.00 & 10.88 & 110.00 & 147.00 \\
+ & $\mu_{\max}$ & 10,660.29 & 9,360.00 & 4,723.23 & 4,275.00 & 22,048.00 \\
+ & $H_2$ & 4.997113 & 5.053102 & 0.386353 & 4.227841 & 5.553066 \\
+\hline
+CONVENTIONAL & $M$ & 81,628.54 & 73,202.50 & 29,613.42 & 34,809.00 & 148,762.00 \\
+ & $Q$ & 303,145,668.39 & 232,427,487.00 & 288,279,015.17 & 44,704,350.00 & 1,406,091,534.00 \\
+ & $S$ & 123.50 & 123.50 & 9.30 & 99.00 & 139.00 \\
+ & $\mu_{\max}$ & 9,101.79 & 8,339.00 & 5,666.18 & 2,491.00 & 25,102.00 \\
+ & $H_2$ & 4.777406 & 4.890392 & 0.593685 & 3.386680 & 5.685840 \\
+\hline
+HYBRID\_A & $M$ & 89,559.68 & 88,569.50 & 26,874.39 & 46,300.00 & 143,980.00 \\
+ & $Q$ & 305,784,321.18 & 256,758,719.50 & 195,246,970.61 & 53,532,502.00 & 836,726,758.00 \\
+ & $S$ & 124.96 & 124.00 & 9.02 & 104.00 & 145.00 \\
+ & $\mu_{\max}$ & 8,821.00 & 7,956.00 & 4,135.02 & 2,552.00 & 17,205.00 \\
+ & $H_2$ & 4.899172 & 4.890392 & 0.417215 & 4.153684 & 5.687208 \\
+\hline
+HYBRID\_B & $M$ & 104,364.79 & 103,913.50 & 21,816.61 & 67,456.00 & 145,460.00 \\
+ & $Q$ & 440,184,071.00 & 299,370,607.00 & 341,812,931.87 & 133,017,171.00 & 1,543,843,864.00 \\
+ & $S$ & 130.14 & 129.00 & 11.47 & 108.00 & 148.00 \\
+ & $\mu_{\max}$ & 11,444.75 & 9,437.00 & 7,218.93 & 4,725.00 & 32,648.00 \\
+ & $H_2$ & 4.890102 & 5.105213 & 0.558865 & 3.572922 & 5.540994 \\
+\hline
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{Factorial effects on collision entropy $H_2$, with one-sample $t$-tests across the 28 pair-specific effects against zero. Holm adjustment covers the three effect tests.}
+\label{tab:factorial}
+\scriptsize
+\begin{tabular}{lrrrrrrlr}
+\hline
+Effect & Mean & Median & Std. dev. & Min. & Max. & $+/-/0$ & 95\% CI & $p_{\mathrm{Holm}}$ \\
+\hline
+$E_1$ & 0.114389 & 0.000000 & 0.271693 & -0.238086 & 0.888883 & 13/8/7 & [0.009037, 0.219740] & 0.087973 \\
+$E_2$ & 0.105319 & 0.079074 & 0.242166 & -0.246932 & 0.580306 & 16/11/1 & [0.011417, 0.199221] & 0.087973 \\
+$E_{12}$ & -0.007377 & 0.000000 & 0.022172 & -0.059638 & 0.039230 & 7/13/8 & [-0.015975, 0.001220] & 0.089627 \\
+\hline
+\end{tabular}
+\end{table*}
+
+\begin{table}[t]
+\centering
+\caption{Spearman rank correlations across the 28 message pairs.}
+\label{tab:spearman}
+\scriptsize
+\begin{tabular}{lrrrr}
+\hline
+ & STAR & CONV. & HYBRID\_A & HYBRID\_B \\
+\hline
+STAR & 1.000 & 0.804 & 0.828 & 0.956 \\
+CONVENTIONAL & 0.804 & 1.000 & 0.947 & 0.847 \\
+HYBRID\_A & 0.828 & 0.947 & 1.000 & 0.799 \\
+HYBRID\_B & 0.956 & 0.847 & 0.799 & 1.000 \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{table*}[t]
+\centering
+\caption{Ranking summaries and pairwise comparisons based on $H_2$.}
+\label{tab:rankings}
+\scriptsize
+\begin{tabular}{lrrrr}
+\hline
+Configuration & Mean rank & Unique firsts & Top-place appearances (ties included) & Mean $H_2$ \\
+\hline
+STAR & 2.2143 & 8 & 12 & 4.997113 \\
+CONVENTIONAL & 2.7857 & 2 & 6 & 4.777406 \\
+HYBRID\_A & 2.3929 & 5 & 10 & 4.899172 \\
+HYBRID\_B & 2.6071 & 5 & 8 & 4.890102 \\
+\hline
+\end{tabular}
+\vspace{2mm}
+\begin{tabular}{lrrrr}
+\hline
+Comparison & First wins & Second wins & Ties & $n$ \\
+\hline
+STAR vs. CONVENTIONAL & 16 & 12 & 0 & 28 \\
+STAR vs. HYBRID\_A & 16 & 11 & 1 & 28 \\
+STAR vs. HYBRID\_B & 14 & 7 & 7 & 28 \\
+CONVENTIONAL vs. HYBRID\_A & 7 & 14 & 7 & 28 \\
+CONVENTIONAL vs. HYBRID\_B & 11 & 16 & 1 & 28 \\
+HYBRID\_A vs. HYBRID\_B & 16 & 12 & 0 & 28 \\
+\hline
+\end{tabular}
+\end{table*}
+\section{Mathematical and Computational Validation}
+\label{sec:validation}
+
+This section proves two complementary facts: image-class aggregation is an exact factorization of the direct compatible-pair statistics without an injectivity assumption, while invertibility and finite-support bounds justify a single-candidate centered-lift implementation. It also reports the computational cross-validation for the canonical instance.
+
+\subsection{Injectivity on the Finite Supports}
+
+Let $q$ be an odd prime, $D_R=\{-R,\ldots,R\}$, and let
+\[
+V_i\subseteq[-2R,2R]^d\cap\mathbb Z^d,\qquad
+K_i\in\mathbb F_q^{d\times d}
+\]
+with $K_i$ invertible over $\mathbb F_q$. Define
+$\phi_i(v)=K_iv\bmod q$.
+
+\textbf{Theorem 1 (Support injectivity).}
+If $4R<q$, then $\phi_i$ is injective on $V_i$.
+
+\textit{Proof.}
+If $K_iv\equiv K_iv'\pmod q$, invertibility gives
+$v\equiv v'\pmod q$. Every coordinate of $v-v'$ lies in
+$[-4R,4R]$. Since $4R<q$, the only multiple of $q$ in this
+interval is zero; hence $v=v'$. \hfill$\square$
+
+The inequality $4R<q$ is a uniform sufficient condition for the
+whole box, not a necessary condition for a particular support.
+The exact support-specific condition is
+\[
+(V_i-V_i)\cap(q\mathbb Z)^d\subseteq\{0\}.
+\]
+Invertibility alone does not rule out collisions between distinct
+integer representatives when this condition fails.
+
+The distinction between a box-wide bound and a support-specific
+condition matters when the actual histogram occupies only a small
+part of the ambient box. A particular support may remain injective
+even when the box bound is not satisfied, provided that no two
+supported vectors differ by a nonzero vector in $(q\mathbb Z)^d$.
+Conversely, if such a difference occurs, the two integer vectors
+have the same modular image despite invertibility of $K_i$.
+Invertibility separates residue classes in $\mathbb F_q^d$; it
+does not distinguish different integer lifts of the same residue.
+
+Accordingly, $4R<q$ is used here as a simple, verifiable sufficient
+hypothesis that applies uniformly to every possible support inside
+the stated box. It avoids requiring a separate collision search
+for each histogram. The theorem should not be read as asserting
+that the bound is necessary, or that injectivity fails whenever
+$4R\geq q$.
+
+\subsection{Exact Recovery by Centered Lifting}
+
+For odd $q$, define the coordinatewise centered lift by
+\[
+\operatorname{lift}_q(a)=
+((a+\lfloor q/2\rfloor)\bmod q)-\lfloor q/2\rfloor.
+\]
+
+\textbf{Theorem 2 (Exact centered recovery).}
+If $4R<q$, every vector in $[-2R,2R]^d\cap\mathbb Z^d$ is
+recovered exactly by centered lifting its residue modulo $q$.
+
+\textit{Proof.}
+Since $q$ is odd and $4R<q$, we have
+$2R\le(q-1)/2$. Thus each supported coordinate already lies in
+the centered residue interval, so its centered representative is
+the original integer. \hfill$\square$
+
+If a more general support extends outside the centered interval,
+support injectivity alone is insufficient for exact centered
+recovery. An implementation must then retain a residue-keyed
+dictionary of the original integer representatives.
+
+This is a separate issue from injectivity. Injectivity says that
+two supported integer vectors do not share a residue; exact
+centered recovery says that the chosen canonical representative
+is the original supported vector. A support can be injective
+modulo $q$ while containing coordinates outside the centered
+interval, in which case its residue still has a unique supported
+preimage but the centered lift need not equal that preimage.
+A residue-keyed dictionary preserves this information by storing
+the original vector explicitly. If a residue has multiple
+supported preimages, the dictionary must store the full list
+rather than a single representative.
+
+\subsection{Single-Candidate Recovery and Classwise Factorization}
+
+For positive opening-difference multiplicities $\nu_1(v)$ and
+$\nu_2(w)$, define
+\[
+\begin{aligned}
+\mathcal P(\tau)=\{(v,w):{}&
+\nu_1(v)>0,\;\nu_2(w)>0,\\
+&K_1v+K_2w=\tau\pmod q\}.
+\end{aligned}
+\]
+The direct statistics are
+\begin{align*}
+M&=\sum_{(v,w)\in\mathcal P(\tau)}\nu_1(v)\nu_2(w),\\
+Q&=\sum_{(v,w)\in\mathcal P(\tau)}
+\nu_1(v)^2\nu_2(w)^2.
+\end{align*}
+\[
+S=|\mathcal P(\tau)|,\qquad
+\mu_{\max}=\max_{(v,w)\in\mathcal P(\tau)}
+\nu_1(v)\nu_2(w).
+\]
+For an empty compatible set, set $M=Q=S=\mu_{\max}=0$; in all maximum formulas, the maximum over an empty set is defined to be zero. When $M,Q>0$, let
+\[
+H_2=\log_2(M^2/Q);
+\]
+otherwise $H_2$ is undefined.
+
+\textbf{Theorem 3 (Equivalence for single-candidate centered lifting).}
+If both modular maps are injective on their respective supports
+and the matching procedure recovers the supported integer
+representatives exactly by centered lifting, then the
+single-candidate direct implementation and image aggregation
+return identical $M,Q,S,\mu_{\max}$ and, when defined, $H_2$.
+
+\textit{Proof.}
+Injectivity gives a one-to-one correspondence between each
+supported integer vector and its modular image. Exact centered
+recovery ensures that the single-candidate implementation neither
+loses nor duplicates a supported solution. The compatible image
+pairs are therefore in bijection with $\mathcal P(\tau)$,
+preserving their multiplicities. All four statistics consequently
+agree, as does the derived quantity $H_2$ whenever defined.
+\hfill$\square$
+
+
+
+\textbf{Proposition 1 (Classwise factorization without injectivity).}
+For each channel and image class, let
+\(C_i(a)=\{v\in\operatorname{supp}(\nu_i):K_iv=a\}\).
+For every target \(\tau\), the four image-aggregation expressions
+in Section~III equal the direct statistics, even if one or more
+sets \(C_i(a)\) contain multiple integer representatives.
+
+\textit{Proof.}
+The compatible integer pairs are partitioned by their image-class
+pair \((a,b)\) satisfying \(a+b=\tau\). Within a fixed
+class pair, distributivity gives
+\[
+\sum_{v\in C_1(a)}\sum_{w\in C_2(b)}
+\nu_1(v)\nu_2(w)
+= A_{0,1}(a)A_{0,2}(b).
+\]
+Applying the same factorization to the squared pair weights gives
+\[
+\sum_{v\in C_1(a)}\sum_{w\in C_2(b)}
+\nu_1(v)^2\nu_2(w)^2
+= A_{1,1}(a)A_{1,2}(b).
+\]
+The number of integer pairs in this class pair is
+\[
+|C_1(a)||C_2(b)|=A_{2,1}(a)A_{2,2}(b).
+\]
+Finally, positivity of the multiplicities implies that the maximum
+product over the Cartesian product of the two classes is the product
+of the separate maxima, namely \(A_{3,1}(a)A_{3,2}(b)\).
+Summing the first three identities and taking the maximum in the
+fourth over all target-compatible class pairs proves the four
+aggregation formulas. No injectivity assumption is used.
+\hfill$\square$
+
+The proposition clarifies the role of the hypotheses in the preceding
+theorems. Image-class aggregation is an exact partition of the
+integer compatible-pair set and therefore remains valid in the
+presence of modular collisions. Injectivity and centered recovery
+are needed only for the one-candidate direct implementation: when a
+class contains several integer representatives, a single centered
+lift does not identify the entire class, so the implementation must
+retain all original representatives associated with that residue.
+
+The factorization is possible because the target constraint depends
+on a supported pair only through its two image labels $a=K_1v$
+and $b=K_2w$. Once a compatible class pair is fixed, the set of
+integer pairs is the Cartesian product $C_1(a)\times C_2(b)$.
+The mass and squared-mass sums therefore separate into products
+of channel-wise sums, while the number of pairs separates into
+the product of class cardinalities. The maximum also separates
+because the multiplicity product is positive and each channel
+can attain its own class maximum independently.
+
+This partition argument explains why aggregation remains exact
+even when modular collisions occur: collisions change the size
+and contents of individual classes, but do not make the classes
+overlap or leave any supported vector unassigned. By contrast,
+the one-candidate method replaces each class by a single proposed
+representative. That replacement is justified only when the
+representative is guaranteed to be the unique supported vector.
+
+
+For a nonempty compatible set with positive multiplicities,
+Cauchy--Schwarz yields
+\[
+1\le M^2/Q\le S,\qquad
+0\le H_2\le\log_2 S,\qquad \mu_{\max}\le M.
+\]
+These inequalities provide additional implementation checks.
+
+\subsection{Direct Compatibility Algorithm and Complexity}
+
+The direct method builds a hash table for the larger support and
+traverses the smaller one. If $n_1\le n_2$, build the table for
+the second support and, for each $v$, solve
+\[
+w=K_2^{-1}(\tau-K_1v)\pmod q.
+\]
+If $n_2<n_1$, build the table for the first support and, for
+each $w$, solve
+\[
+v=K_1^{-1}(\tau-K_2w)\pmod q.
+\]
+In either case, center-lift the modular solution, check support
+membership, and retrieve its multiplicity. For every match,
+accumulate the product into $M$, its square into $Q$, increment
+$S$, and update $\mu_{\max}$.
+
+With expected constant-time hash lookup and dense matrix-vector
+multiplication in dimension $d$, expected time is
+\[
+\begin{aligned}
+& O(n_{\max}+d^2n_{\min}),\qquad n_{\max}=\max(n_1,n_2),\\
+& n_{\min}=\min(n_1,n_2).
+\end{aligned}
+\]
+and hash-table storage is $O(n_{\max})$. This is the stated time--space tradeoff: the larger support is indexed to reduce the number of matrix-vector solves; indexing the smaller support would reduce storage but increase the number of solves. For fixed $d$, the
+matching stage is expected $O(n_1+n_2)$. This is not an
+asymptotic improvement over hash-based image aggregation, which
+can also achieve linear expected matching time after histogram
+construction. The direct formulation avoids intermediate image
+aggregation structures and makes the compatibility relation
+explicit; histogram construction may remain the dominant cost.
+
+\subsection{Validation of the Canonical Experimental Instance}
+
+The canonical instance uses $q=17$, $R=2$, and $d=4$, with
+\begingroup
+\setlength{\arraycolsep}{3pt}
+\[
+K_1=\begin{pmatrix}
+4&1&1&6\\13&11&13&2\\15&6&6&14\\0&7&6&5
+\end{pmatrix},\qquad
+K_2=\begin{pmatrix}
+16&9&6&9\\10&12&12&0\\11&15&14&6\\8&4&13&13
+\end{pmatrix}.
+\]
+\endgroup
+Their determinants satisfy
+\[
+\det(K_1)\equiv8\pmod{17},\qquad
+\det(K_2)\equiv5\pmod{17}.
+\]
+Thus both matrices are invertible, and $4R=8<17$ verifies the
+hypotheses of Theorems 1--3.
+
+The canonical audit covered all 28 unordered pairs from the
+eight binary messages and all four configurations
+(STAR, CONVENTIONAL, HYBRID\_A, and HYBRID\_B), for 112
+configuration evaluations. For every evaluation, image
+aggregation and direct compatibility enumeration returned
+identical $M,Q,S,\mu_{\max}$ and derived $H_2$ values. All
+112 evaluations matched, with no reported discrepancies.
+
+The execution record was additionally checked against the canonical CSV using the seven SageMathCell batch exports. The reconciliation compared all 112 pair--configuration records, including message-pair identity, configuration, parameter tuples, $M,Q,S,\mu_{\max}$, and $H_2$; no discrepancies were found. Support counts already present in the canonical CSV were also matched, while support counts recovered for pairs 1--14 are documented in a separate supplemental CSV. The reconciliation report and supplemental file are maintained in the project validation directory. This cross-check provides a record-level consistency check, but it is not an independent third-party replication.
+
+This computational audit establishes agreement between the two
+implementations for the stated finite instance. It is not, by
+itself, a cryptographic security proof, nor does it establish
+universal performance or superiority for other matrices, primes,
+supports, or parameter regimes.
+
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+This paper has developed a weighted formulation of fixed-target
+compatibility between two finite integer supports under channel-specific
+modular linear maps. The image-class viewpoint gives exact aggregation
+identities by partitioning the supported compatible pairs into
+Cartesian products of residue classes; these identities do not require
+injectivity. For the single-candidate direct procedure, stronger
+conditions are needed. Invertible channel maps together with
+\(4R<q\) guarantee injectivity on supports contained in
+\([-2R,2R]^d\) and exact recovery by centered lifting. Under these
+hypotheses, direct enumeration and image-class aggregation preserve
+the same weighted statistics, including collision entropy whenever
+the compatible set is nonempty.
+
+The direct algorithm makes the fixed-target join explicit and avoids
+constructing intermediate image-class summaries. Its expected
+matching complexity is linear in the larger indexed support plus
+the matrix-vector work on the smaller support, after the channel
+inverses have been computed. This is a time--space formulation,
+not a claim of asymptotic superiority over image aggregation; the
+cost of constructing the input histograms may remain dominant.
+
+The finite evaluation exhausts the 28 unordered message pairs across
+four configurations for the specified instance, yielding 112
+configuration--pair records. The two implementations agree on every
+record. Although the descriptive summaries show configuration-level
+variation, none of the three factorial effects remains significant
+after Holm correction at the 5\% family-wise level. Accordingly,
+the experiment supports implementation consistency for this fixed
+instance, not a general ranking of configurations or a prediction
+for other parameter choices. A broader assessment would require
+additional primes, matrices, support distributions, independently
+generated instances, and measured runtime and memory on specified
+hardware. Any cryptographic use would also require a separate
+security model and proof; neither is supplied by the present
+enumeration and counting results.
+
+\begin{thebibliography}{12}
+
+\bibitem{zhuang2022}
+J. Zhuang, Q. Cheng, and J. Wen, ``Solution counts and sums of roots of unity,''
+\emph{Journal of Number Theory}, vol. 240, pp. 551--561, 2022,
+doi: 10.1016/j.jnt.2022.02.008.
+
+\bibitem{reis2020}
+L. Reis, ``Counting solutions of special linear equations over finite fields,''
+\emph{Finite Fields and Their Applications}, vol. 68, Art. no. 101759, 2020,
+doi: 10.1016/j.ffa.2020.101759.
+
+\bibitem{bagshaw2022}
+C. Bagshaw and I. E. Shparlinski, ``Energy bounds, bilinear forms and their
+applications in function fields,'' \emph{Finite Fields and Their Applications},
+vol. 82, Art. no. 102048, 2022, doi: 10.1016/j.ffa.2022.102048.
+
+\bibitem{walk2017}
+P. Walk, P. Jung, and G. E. Pfander, ``On the stability of sparse convolutions,''
+\emph{Applied and Computational Harmonic Analysis}, vol. 42, no. 1,
+pp. 117--134, 2017, doi: 10.1016/j.acha.2015.08.002.
+
+\bibitem{bringmann2022}
+K. Bringmann, N. Fischer, and V. Nakos,
+``Deterministic and Las Vegas algorithms for sparse nonnegative convolution,''
+in \emph{Proc. 2022 ACM-SIAM Symp. Discrete Algorithms (SODA)},
+2022, pp. 3069--3090, doi: 10.1137/1.9781611977073.119.
+
+\bibitem{jin2026}
+C. Jin and Y. Xu,
+``Shaving logs via large sieve inequality: Faster algorithms for sparse convolution and more,''
+\emph{SIAM Journal on Computing}, published online Nov. 6, 2026,
+doi: 10.1137/24M1690229.
+
+\bibitem{ruzsa2009}
+I. Z. Ruzsa, ``Sumsets and entropy,''
+\emph{Random Structures \& Algorithms}, vol. 34, no. 1,
+pp. 1--10, 2009, doi: 10.1002/rsa.20248.
+
+\bibitem{green2024}
+B. Green, F. Manners, and T. Tao, ``Sumsets and entropy revisited,''
+\emph{Random Structures \& Algorithms}, vol. 66, no. 1, Art. no. e21252,
+2025, doi: 10.1002/rsa.21252.
+
+\bibitem{renyi1961}
+A. R\'enyi, ``On measures of entropy and information,''
+in \emph{Proc. Fourth Berkeley Symp. on Mathematical Statistics and Probability},
+vol. 1, Berkeley, CA, USA, 1961, pp. 547--561.
+
+\bibitem{clrs2022}
+T. H. Cormen, C. E. Leiserson, R. L. Rivest, and C. Stein,
+\emph{Introduction to Algorithms}, 4th ed. Cambridge, MA, USA:
+The MIT Press, 2022.
+
+\bibitem{holm1979}
+S. Holm, ``A simple sequentially rejective multiple test procedure,''
+\emph{Scandinavian Journal of Statistics}, vol. 6, no. 2,
+pp. 65--70, 1979, doi: 10.2307/4615733.
+
+\bibitem{spearman1904}
+C. Spearman, ``The proof and measurement of association between two things,''
+\emph{The American Journal of Psychology}, vol. 15, no. 1,
+pp. 72--101, 1904, doi: 10.2307/1412159.
+\end{thebibliography}
+
+\end{document}
